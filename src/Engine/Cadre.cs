@@ -2,10 +2,13 @@ using System;
 
 namespace Engine.Cadre
 {
-    public class Cadre
+    public struct Cadre
     {
-        short x1, y1, x2, y2;
+        // Ajout de private, pour éviter qu'on puisse accéder 
+        // et modifier ces variables hors de la classe.
+        private short x1, y1, x2, y2;
 
+        // Constructeur (publique obligatoire)
         public Cadre(short x1_, short y1_, short x2_, short y2_)
         {
             x1 = x1_;
@@ -14,6 +17,9 @@ namespace Engine.Cadre
             y2 = y2_;
         }
 
+        // Fonction Draw
+        // Elle permet d'afficher le cadre en lui-même sur l'écran aux coordonnées
+        // préalablement entrées en argument du constructeur. (x1, y1, x2, y2)
         public void Draw()
         {
             // Ligne du haut
