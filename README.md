@@ -2,13 +2,13 @@
 
 
 
-# Compiler :
+## Compiler :
 
 ```bash
-mcs main.cs Engine/Cadre.cs -out:main.exe
+mcs main.cs Engine/*.cs -out:main.exe
 ```
 
-# Executer
+## Executer
 ```bash
 mono main.exe
 # Ne pas utiliser ./main.exe
