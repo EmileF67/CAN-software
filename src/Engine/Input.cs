@@ -26,6 +26,7 @@ namespace Engine.Input
             cursor_pos = 0;
 
             entered = false;
+            Console.CursorVisible = true;
         }
 
 
@@ -92,6 +93,7 @@ namespace Engine.Input
             else if (keyInfo.Key == ConsoleKey.Enter)
             {
                 entered = true;
+                Console.CursorVisible = false;
             }
 
             // --- Left arrow ---

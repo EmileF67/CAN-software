@@ -1,6 +1,7 @@
 using System;
 using Engine.Cadre;
 using Engine.Input;
+using Engine.MultipleChoices;
 using System.Threading;
 
 class Program
@@ -8,6 +9,7 @@ class Program
     static void Main()
     {
         Console.Clear();
+        Console.CursorVisible = false;
 
         // Création d'un cadre (x=5, y=5, largeur=15, hauteur=5)
         Cadre c = new Cadre(5, 5, 20, 7);
@@ -54,5 +56,27 @@ class Program
 
         Console.Clear();
         Console.WriteLine("Vous avez entré : " + input.GetText());
+
+        // --- Test MultipleChoices ---
+        string[] options = new string[] { "Rouge", "Vert", "Bleu", "Jaune", "ERTYUIOP", "RFTGYHUJIKOP", "FGHYUJHBNJUHY", "FTGYHUIYGBHJN", "YGHUITYCFGBHKJLIUGYTFY", "HUIYGUJBHKHOIGYUVBHJK", "YUIJIHUGYVHBJNKJOIHUGYBHJ", "HUYGHBJIHUYGTFYBHNJ", "IUHOJUOYTIGUIJOPIUGIY" };
+        MultipleChoices mc = new MultipleChoices(6, 3, 3, options);
+
+        while (true)
+        {
+            mc.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                mc.HandleKey(key);
+                if (mc.IsEntered())
+                    break;
+            }
+
+            Thread.Sleep(30);
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Choix sélectionné : " + mc.GetSelectedChoice() + " (index " + mc.GetSelectedIndex() + ")");
     }
 }
