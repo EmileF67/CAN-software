@@ -17,6 +17,17 @@ namespace Engine.Cadre
             y2 = y2_;
         }
 
+        // Efface tout l'intérieur du cadre
+        public void Clear()
+        {
+            for (int i = y1+1; i < y2; i++)
+            {
+                Console.SetCursorPosition(x1+1, i);
+                Console.Write(new string(' ', x2 - x1 - 2));
+            }
+        }
+
+    
         // Fonction Draw
         // Elle permet d'afficher le cadre en lui-même sur l'écran aux coordonnées
         // préalablement entrées en argument du constructeur. (x1, y1, x2, y2)

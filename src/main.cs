@@ -14,10 +14,13 @@ class Program
 
         // Création d'un cadre (x=5, y=5, largeur=15, hauteur=5)
         Cadre c = new Cadre(5, 5, 20, 7);
+        
+        // Cadre de test pour Clear()
+        Cadre c2;
 
         // Création d'un input placé DANS le cadre
         // (juste en dessous de la première ligne utilisable)
-        Input input = new Input(6, 6, 13, false);
+        Input input = new Input(6, 6, 13);
 
         Console.SetCursorPosition(0, 0);
         Console.Write("Nombre de frames calculées puis affichées depuis le lancement du programme :");
@@ -32,6 +35,18 @@ class Program
             Console.SetCursorPosition(0, 1);
             Console.Write(k);
             k++;
+
+            if (k > 750)
+            {
+                c2 = new Cadre(25, 5, 100, 30);
+                c2.Draw();
+                c2.Clear();
+            }
+            else
+            {
+                Console.SetCursorPosition(30, 20);
+                Console.Write($"Ecriture Test {k}");
+            }
 
             // --- Gestion de l'input ---
             input.Draw();  // dessiner la zone d'édition
@@ -81,7 +96,7 @@ class Program
         Console.WriteLine("Choix sélectionné : " + mc.GetSelectedChoice() + " (index " + mc.GetSelectedIndex() + ")");
 
         // --- Test Saisie de la Date
-        input = new Input(6, 6, 2, true);
+        input = new Input(6, 6, 2);
         c = new Cadre(4, 5, 28, 7);
 
         Console.SetCursorPosition(8, 6);
