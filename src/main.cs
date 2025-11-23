@@ -2,6 +2,7 @@ using System;
 using Engine.Cadre;
 using Engine.Input;
 using Engine.MultipleChoices;
+using Engine.AskNum;
 using System.Threading;
 
 class Program
@@ -13,6 +14,9 @@ class Program
 
         // Création d'un cadre (x=5, y=5, largeur=15, hauteur=5)
         Cadre c = new Cadre(5, 5, 20, 7);
+        
+        // Cadre de test pour Clear()
+        Cadre c2;
 
         // Création d'un input placé DANS le cadre
         // (juste en dessous de la première ligne utilisable)
@@ -32,6 +36,18 @@ class Program
             Console.Write(k);
             k++;
 
+            if (k > 750)
+            {
+                c2 = new Cadre(25, 5, 100, 30);
+                c2.Draw();
+                c2.Clear();
+            }
+            else
+            {
+                Console.SetCursorPosition(30, 20);
+                Console.Write($"Ecriture Test {k}");
+            }
+
             // --- Gestion de l'input ---
             input.Draw();  // dessiner la zone d'édition
             
@@ -50,7 +66,7 @@ class Program
                     
             }
             // Obligatoir pour un affichage correcte et en limitant le ressources utilisées. A
-            // ugmenter l'entier (en milisecondes) si besoin d'augmenter les performance.
+            // Augmenter l'entier (en milisecondes) si besoin d'augmenter les performance.
             Thread.Sleep(5);
         }
 
@@ -76,7 +92,58 @@ class Program
             Thread.Sleep(30);
         }
 
-        Console.WriteLine();
+        Console.Clear();
         Console.WriteLine("Choix sélectionné : " + mc.GetSelectedChoice() + " (index " + mc.GetSelectedIndex() + ")");
+
+        // --- Test Saisie de la Date
+        input = new Input(6, 6, 2);
+        c = new Cadre(4, 5, 28, 7);
+
+        Console.SetCursorPosition(8, 6);
+        Console.Write(" / Novembre / 2025");
+
+        c.Draw();
+
+        while(!input.IsEntered())
+        {
+
+            input.Draw();
+            input.PlaceCursor();
+            
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                input.HandleKey(key);
+            }
+
+            Thread.Sleep(5);
+        }
+
+        Console.Clear();
+        Console.WriteLine("Vous avez entré : " + input.GetText());
+
+
+        // --- Test Saisie de la Date : Suite
+        AskNum an = new AskNum(6, 6, 1, 30);
+        Console.SetCursorPosition(8, 6);
+        Console.Write(" / Novembre / 2025");
+
+        c.Draw();
+        
+        while(!an.IsEntered())
+        {
+            an.Draw();
+            
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                an.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+
+        Console.WriteLine("\n\n");
+        Console.WriteLine("Vous avez entré : " + an.GetText());
     }
 }
