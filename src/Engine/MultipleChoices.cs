@@ -1,7 +1,20 @@
 using System;
 
+
+// Exemple d'utilisation :
+//
+// using Engine.MultipleChoices;
+// MultipleChoices multiplechoices = new MultipleChoices(5, 7, "square-low", {"choix1", "choix2", "choix3", ...}) ;
+//
 namespace Engine.MultipleChoices
 {
+    // Utilitée :
+    // Pouvoir afficher de nombreux choix suivant 3 formats :
+    //     - vertical       et pouvoir les parcourirs vers le haut et le bas avec les flèches
+    //     - horizontale    et pouvoir les parcourirs vers la gauche et la droite avec les flèches
+    //     - carré          et pouvoir les parcourirs dans les deux axes (gauche et droite + haut et bas)
+    //
+    // On doit y saisir les coordonnées x et y auquel l'élément doit s'afficher, le format d'affichage et un tableau de string (les choix).
     public struct MultipleChoices
     {
         private int x, y;
@@ -146,6 +159,13 @@ namespace Engine.MultipleChoices
             Console.ForegroundColor = originalFg;
         }
 
+
+        // S'occupe de gérer les touches du clavier et agis en fonction de certaines touches :
+        //     - Left Arrow     -> Déplace le curseur vers la gauche
+        //     - Right Arrow    -> Déplace le curseur vers la droite
+        //     - Down Arrow     -> Déplace le curseur vers le bas
+        //     - Up Arrow       -> Déplace le curseur vers le haut
+        //     - Enter          -> Change un booléen pour indiquer que le résultat à été entré
         public void HandleKey(ConsoleKeyInfo keyInfo)
         {
             if (choices == null || choices.Length == 0)
