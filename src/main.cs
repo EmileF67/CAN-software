@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Text;
 
 using Engine.Cadre;
 using Engine.Input;
@@ -279,18 +280,69 @@ class Program
     }
 
     // Génère le JSON de la réservation 
-    static void genererJSONres(List<Reservation> tabres){
+    // Sacré merdier cette fonction MDRRRRR 
+    // Honnêtement, faut pas essayer de comprendre. Il faut juste savoir que ça écrit dans le json à la main.
+    static void genererJSONres(List<Reservation> tabres)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("[");
 
-        // Déclaration
-        FileStream fs = new FileStream("Reservation.json",FileMode.Create, FileAccess.Write);
-        StreamWriter reserv = new StreamWriter(fs);
-
-        foreach (var item in tabres)
+        for (int i = 0; i < tabres.Count; i++)
         {
-            reserv.WriteLine(item);
+            var r = tabres[i];
+            if (i > 0) sb.Append(",\n");
+
+            sb.Append("\n  {");
+            sb.Append("\n    \"reservation\": {");
+            sb.AppendFormat("\n      \"nom\": \"{0}\",", EscapeJson(r.nom));
+            sb.AppendFormat("\n      \"idLiaison\": {0},", r.id);
+            sb.AppendFormat("\n      \"date\": \"{0}\",", EscapeJson(r.date));
+            sb.AppendFormat("\n      \"heure\": \"{0}\",", EscapeJson(r.heure));
+            sb.AppendFormat("\n      \"horodatage\": \"{0}\"", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.Append("\n    },");
+
+            // Pour chaque passagers
+            sb.Append("\n    \"passagers\": [");
+            for (int p = 0; p < r.passagers.Count; p++)
+            {
+                var pg = r.passagers[p];
+                if (p > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
+            }
+            sb.Append("\n    ],");
+
+            sb.Append("\n    \"vehicules\": [");
+            // compter les véhicules par type
+            Dictionary<string,int> counts = new Dictionary<string,int>();
+            foreach (var v in r.vehicules)
+            {
+                if (counts.ContainsKey(v.type)) counts[v.type]++;
+                else counts[v.type] = 1;
+            }
+            int vi = 0;
+            foreach (var kv in counts)
+            {
+                if (vi > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
+                vi++;
+            }
+            sb.Append("\n    ]");
+
+            sb.Append("\n  }");
         }
 
+        sb.Append("\n]");
+
+        File.WriteAllText("Reservation.json", sb.ToString());
+
         Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
+    }
+
+    // Fonction utilitaire réservée à genererJSONres()
+    static string EscapeJson(string s)
+    {
+        if (s == null) return "";
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
     }
 
     // ---------------------------------------------------------------
@@ -582,7 +634,7 @@ class Program
                 }
                 else
                 {
-                    return;
+                    break;
                 }
             }
 
