@@ -130,24 +130,26 @@ class Program
                 if(age >= 25)
                 {
                     code = "adu26p";
-                }else{
-                    if(age < 25 && age > 17){
-                        code = "je1825";
-                    }else{
-                        if(age < 18 && age > 3){
-                            code = "enf417";
-                        }else{
-                            if(age <= 3){
-                                code = "bebe";
-                            }else{
-                                code = "tvieux";
-                            }
-                            
-                        }
-                    }
+                } 
+                else if (age < 25 && age > 17)
+                {
+                    code = "je1825";
+                }
+                else if(age < 18 && age > 3)
+                {
+                    code = "enf417";
+                }
+                else if(age <= 3)
+                {
+                    code = "bebe";
+                }
+                else
+                {
+                    code = "tvieux";
                 }
             }
         }
+
 
         public struct Vehicules
         {
@@ -164,16 +166,16 @@ class Program
 
     static void Main()
     {
-        // les jours spéciaux sont les horraires en gris foncer sur le pdf
+        // Les jours spéciaux sont les horraires en gris foncer sur le pdf
 
-        //decla
+        // Déclaration
         int nbRes = 0;
         bool estFaux = true;
         string trajet = ""; //liaison de la reservation
         string nom = "", rep = "";
         List<Reservation> tabres = new List<Reservation>();
 
-        // ici choix de List au cas ou j'ai besoin de tester si une valeur est présente dedans car plus simple via des List
+        // Ici choix de List au cas ou j'ai besoin de tester si une valeur est présente dedans car plus simple via des List
         // List<int> spe = new List<int>{1,2,9,11,16,23,30}; 
         // List<string> glHorraireB = new List<string>{"06:50","09:30","12:30","15:00","17:30"}; 
         // List<string> glHorraireS = new List<string>{"08:30","11:00","15:45","18:15"};
@@ -185,18 +187,21 @@ class Program
         Dictionary<int, List<List<string>>> dictQP = new Dictionary<int, List<List<string>>>();
         Dictionary<int, List<List<string>>> dictPQ = new Dictionary<int, List<List<string>>>();
 
-        //remplissage du dictionnaire des horraires Lorient-->Groix
+        // ---------------------------------------------------------------------------------------
+        // {Emile} remplire ces bases si elles sont demandées uniquement ???
+        // ---------------------------------------------------------------------------------------
+        // remplissage du dictionnaire des horraires Lorient --> Groix
         dictLG = RempBase(1);
-        //remplissage du dictionnaire des horraires Groix --> Lorient
+        // remplissage du dictionnaire des horraires Groix --> Lorient
         dictGL = RempBase(2);
-        //remplissage du dictionnaire des horraires Quiberon --> LePalais
+        // remplissage du dictionnaire des horraires Quiberon --> LePalais
         dictQP = RempSpe(3);
-        //remplissage du dictionnaire des horraires LePalais --> Quiberon
+        // remplissage du dictionnaire des horraires LePalais --> Quiberon
         dictPQ = RempSpe(4);
 
 
 
-        //affichage des tableaux
+        // Affichage des tableaux
         affiche1(dictGL);
         affiche1(dictLG);
         affiche2(dictQP);
@@ -204,6 +209,9 @@ class Program
         Console.WriteLine("Pour quel nom réservez-vous ? : ");
         nom = Console.ReadLine();
 
+        // ---------------------------------------------------------------------------------------
+        // TODO : générer les jsons
+        // ---------------------------------------------------------------------------------------
         // genererJson(dictGL, 1);
         // genererJson(dictLG, 2);
 
@@ -211,14 +219,14 @@ class Program
             rep = "";
             trajet = "";
             estFaux = true;
-            //demande pour le trajet
+            // Demande pour le trajet
             Console.WriteLine("Pour quel trajet voulez-vous réserver ? ");
             Console.WriteLine("1 pour Lorient – Groix (id 1) ");
             Console.WriteLine("2 pour Groix – Lorient (id 2) ");
             Console.WriteLine("3 pour Quiberon – Le Palais (id 3) ");
             Console.WriteLine("4 pour Le Palais – Quiberon (id 4) ");
 
-            //test si la reponse est valide
+            // Test si la reponse est valide
             while(estFaux)
             {
                 Console.Write("Votre réponse --> ");
@@ -232,7 +240,7 @@ class Program
                 }
             }
 
-            //Selection du trajet
+            // Selection du trajet
             switch(trajet)
             {
                 case "1":
@@ -252,7 +260,7 @@ class Program
                     break;
             }
 
-            nbRes++; //le nombre de réservation faite
+            nbRes++; // Le nombre de réservation faite
             
             Console.Clear();
             
@@ -275,7 +283,7 @@ class Program
     // Génère le JSON de la réservation 
     static void genererJSONres(List<Reservation> tabres){
 
-        //decla
+        // Déclaration
         FileStream fs = new FileStream("Reservation.json",FileMode.Create, FileAccess.Write);
         StreamWriter reserv = new StreamWriter(fs);
 
@@ -303,15 +311,13 @@ class Program
     //         Console.WriteLine($"le véhicule n°{i} est : {item.type}");
     //         i++;
     //     }
-
-        
-
     // }
 
-    //fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
+
+    // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé.
     static void reserver12(string nom,Dictionary<int, List<string>> dico, int trajet, List<Reservation> tabres)
     {
-        //decla
+        // Déclaration
         Pair<int, string> info;
         Pair<string, string> datetime;
         string date = "";
@@ -339,7 +345,7 @@ class Program
         
     }
 
-    //fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
+    // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
     static void reserver34(string nom,Dictionary<int, List<List<string>>> dico, int trajet, List<Reservation> tabres)
     {
         //decla
@@ -394,17 +400,15 @@ class Program
     //     }
 
     //     reserv.Close();
-
-
     // }
 
 
     // Permet de créer et de remplir un dictionnaire via un csv
-    // Parcour d'une ligne et ajout de ces infos
+    // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
     static Dictionary<int, List<string>> RempBase(int trajet)
     {
 
-        //decla
+        // Déclaration
         string ligne;
         char[] separateur = new char[] {';'};
         string[] temp;
@@ -433,11 +437,11 @@ class Program
     }
 
     // Permet de créer et de remplir un dictionnaire via un csv
-    // Parcour d'une ligne et ajout de ces infos
+    // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
     static Dictionary<int, List<List<string>>> RempSpe(int trajet)
     {
 
-        //decla
+        // Déclaration
         string ligne;
         char[] separateur = new char[] {';'};
         string[] temp;
@@ -453,16 +457,16 @@ class Program
                 temp = ligne.Split(separateur);
                 
                 if (!dico.ContainsKey(i)){
-                    dico[i] = new List<List<string>>(); // Si dico[i] n'éxiste pas alors on crée la liste
+                    dico[i] = new List<List<string>>(); // Si dico[i] n'éxiste pas alors on créer la liste
                 }
 
                 
                 while(j+2 <= temp.Length){
                     List<string> tempL = new List<string>(); // Liste temporaire pour y mettre les infos en dessous
-                    tempL.Add(temp[j]); //ajout de l'horraire
-                    tempL.Add(temp[j+1]); //ajout du type de bateau
-                    tempL.Add(temp[j+2]); //ajout de si on peut mettre des vehicules
-                    dico[i].Add(tempL); // ajout de cette liste au dico
+                    tempL.Add(temp[j]); // l'horraire
+                    tempL.Add(temp[j+1]); // type de bateau
+                    tempL.Add(temp[j+2]); // peut-on mettre des vehicules
+                    dico[i].Add(tempL); // ajout de la liste au dico
                     j+=3;
                 }
                 j = 1;
@@ -479,7 +483,7 @@ class Program
     // Affiche les dicionnaires choisis (valeur = liste)
     static void affiche1(Dictionary<int, List<string>> dico)
     {
-        //permet d'afficher un dictionnaire de type : <int, List<string>>
+        // Permet d'afficher un dictionnaire de type : <int, List<string>>
         foreach(var j in dico)
         {
             for(int i = 0;i<j.Value.Count;i++) 
@@ -494,7 +498,7 @@ class Program
     // Affiche les dicionnaires choisis (valeur = liste de liste)
     static void affiche2(Dictionary<int, List<List<string>>> dico)
     {
-        //permet d'afficher un dictionnaire de type : <int, List<string>>
+        // Permet d'afficher un dictionnaire de type : <int, List<string>>
         foreach(var j in dico)
         {
             for(int i = 0;i<j.Value.Count;i++) 
@@ -511,10 +515,10 @@ class Program
 
 
 
-    //selectionne l'heure voulu dans un dictionnaire pour les trajet 1,2
+    // Selectionne l'heure voulu dans un dictionnaire pour les trajet 1,2
     static Pair<int, string> trajet12(Dictionary<int, List<string>> dico, int jour, int heure){
 
-        //decla
+        // Decla
         Pair<int, string> info;
         string heureRes = "";
         
@@ -530,10 +534,10 @@ class Program
         return info;
     }
 
-    //selectionne l'heure voulu dans un dictionnaire pour les trajet 3,4
+    // Selectionne l'heure voulu dans un dictionnaire pour les trajet 3,4
     static List<string> trajet34(Dictionary<int, List<List<string>>> dico, int jour, int heure){
 
-        //decla
+        // Decla
         List<string> info = new List<string>();
         string heureRes = "";
         string peut = "";
@@ -554,8 +558,6 @@ class Program
     // Affiche les heures disponible pour le jour voulu pour les trajet 1,2
     static void menuJour12(int jour, Dictionary<int, List<string>> dictLG){
 
-        //decla
-
         Console.WriteLine("Voici les horraires de bateau disponible pour ce jour : \n");
         foreach(var item in dictLG.Keys){
             if(jour == item){
@@ -573,8 +575,6 @@ class Program
 
     // Affiche les heures disponible pour le jour voulu pour les trajet 3,4
     static void menuJour34(int jour, Dictionary<int, List<List<string>>> dico){
-
-        //decla
 
         Console.WriteLine("Voici les horraires de bateau disponible pour ce jour : \n");
         foreach(var item in dico.Keys){
@@ -596,7 +596,7 @@ class Program
     }
 
 
-    // permet d'obtenir la date de la réservation
+    // Permet d'obtenir la date de la réservation
     static Pair<string, string> getDate()
     {
         string hour = "";
@@ -612,5 +612,4 @@ class Program
         Pair<string, string> datetime = new Pair<string, string>(date, hour);
         return datetime;
     }
-
 }

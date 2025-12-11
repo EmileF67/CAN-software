@@ -63,7 +63,7 @@ namespace Engine.AskNum
         // Permet de gérer certaines touches :
         //     - Down
         //     - Up
-        //     - 
+        //     - Enter
         public void HandleKey(ConsoleKeyInfo keyInfo)
         {
             // --- Down arrow ---
