@@ -6,10 +6,10 @@ namespace Engine.Cadre
     {
         // Ajout de private, pour éviter qu'on puisse accéder 
         // et modifier ces variables hors de la classe.
-        private short x1, y1, x2, y2;
+        private int x1, y1, x2, y2;
 
         // Constructeur (publique obligatoire)
-        public Cadre(short x1_, short y1_, short x2_, short y2_)
+        public Cadre(int x1_, int y1_, int x2_, int y2_)
         {
             x1 = x1_;
             y1 = y1_;

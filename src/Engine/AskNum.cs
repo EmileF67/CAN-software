@@ -57,6 +57,15 @@ namespace Engine.AskNum
             }
             Console.SetCursorPosition(x, y);
             Console.Write(text);
+
+            // Afficher des flèches pleines pour indiquer une possibilité d'incrémentation
+            Console.SetCursorPosition(x+1, y-1);
+            if (num < max) { Console.Write("▲"); } 
+            else { Console.Write(" "); }
+
+            Console.SetCursorPosition(x+1, y+1);
+            if (num > min) { Console.Write("▼"); }
+            else { Console.Write(" "); }
         }
 
 

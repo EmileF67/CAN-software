@@ -6,7 +6,7 @@ namespace Engine.Input
     {   
         // Utilisation de short car les coordonnées
         // ne seront pas de grandes valeures
-        private short x, y;
+        private int x, y;
         private int length;
 
         private string input_text;
@@ -16,7 +16,7 @@ namespace Engine.Input
 
 
         // Constructeur
-        public Input(short x_, short y_, int length_)
+        public Input(int x_, int y_, int length_)
         {
             x = x_;
             y = y_;
