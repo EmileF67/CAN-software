@@ -13,16 +13,14 @@ using Engine.AskNum;
 // -------------------------------------------------------------------
 // TODO
 //
-// Les inputs en bas total width, calculed height
 // Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
 //
-// Ajouter un menu pour créer une nouvelle réservation avec le logo de la CAN.
+// Ajouter un menu pour créer une nouvelle réservation ; avec le logo de la CAN.
 //
-// Faire en sorte que les inputs soient centrés aussi en hauteur dans le terminal.
-// Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent en fonction de la taille du terminal
-// Faire en sorte qu'une taille minimale soit imposée pour le terminal
-// Faire en sorte qu'on puisse voir les réponses du client dans une instance de réservation
-// Ajouter un moyen de revenir sur une réponse (Menu accessible avec une touche en particulier)
+// Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent dynamiquement en fonction de la taille du terminal.
+// Faire en sorte qu'une taille minimale soit imposée pour le terminal.
+// Faire en sorte qu'on puisse voir les réponses du client lors d'une réservation.
+// Ajouter un moyen de revenir sur une réponse (Menu accessible avec une touche en particulier).
 //
 // -------------------------------------------------------------------
 
@@ -388,6 +386,26 @@ class Program
         return res;
     }
 
+    static void AfficherLogo(int x, int y)
+    {
+        string ligne;
+        if (File.Exists("Assets/can-logo"))
+        {
+            FileStream fs = new FileStream("Assets/can-logo", FileMode.Open, FileAccess.Read);
+            StreamReader logo = new StreamReader(fs);
+
+            int i = 0;
+            while (!logo.EndOfStream)
+            {
+                Console.SetCursorPosition(x, 0+i);
+                ligne = logo.ReadLine();
+                Console.Write($"{ligne}");
+                i++;
+            }
+        }
+    }
+
+
     // ---------------------------------------------------------------
     // Déclarations de structures
     // ---------------------------------------------------------------    
@@ -541,6 +559,30 @@ class Program
     // ---------------------------------------------------------------
     // Partie Fonction d'input d'information
     // ---------------------------------------------------------------
+
+    static void Menu()
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x_logo = width/2 - 41;
+        int y_logo = 3;
+
+        AfficherLogo(x_logo, y_logo);
+
+        int x1_cadre = width / 2 - 25 - 10;
+        int y1_cadre = height - height / 3 + 5;
+        int x2_cadre = width / 2 + 25 + 10;
+        int y2_cadre = y1_cadre + 4;
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+
+        Console.SetCursorPosition(x1_cadre+10, y1_cadre + 2);
+        Console.Write("Appuyez sur <entrer> pour faire une réservation...");
+        cadre.Draw();
+        Console.ReadLine();
+
+    }
+
 
     static string InputSimple(string text, int size)
     {
@@ -844,11 +886,6 @@ class Program
         return multiplechoices.GetSelectedIndex();
     }
 
-    // static int DemanderPassager()
-    // {
-
-    // }
-
     // ---------------------------------------------------------------
     // Partie principale du programme
     // ---------------------------------------------------------------
@@ -865,7 +902,7 @@ class Program
 
         // Déclaration
         int nbRes = 0;
-        int trajet; // Liaison de la reservation
+        int trajet;     // Liaison de la reservation
         string nom;
         bool rep = true;
         List<Reservation> tabres = new List<Reservation>();
@@ -881,6 +918,8 @@ class Program
         dictGL = RempBase(2);   // remplissage du dictionnaire des horraires Groix --> Lorient
         dictQP = RempSpe(3);    // remplissage du dictionnaire des horraires Quiberon --> LePalais
         dictPQ = RempSpe(4);    // remplissage du dictionnaire des horraires LePalais --> Quiberon
+
+        Menu();
 
         nom = InputSimple("Pour quel nom réservez-vous ?", 50);
 
@@ -911,23 +950,6 @@ class Program
             nbRes++;
             
             Console.Clear();
-            
-            // // TODO : à changer pour une méthode délocalisée
-            // while (rep != "Oui" && rep != "Non")
-            // {
-            //     Console.WriteLine("Voulez-vous faire une autre reservation ? : ");
-            //     rep = Console.ReadLine();
-
-            //     if (rep != "Oui" && rep != "Non")
-            //     {
-            //         Console.WriteLine("valeur non conforme : recomencer");
-            //     }
-            //     else
-            //     {
-            //         break;
-            //     }
-            // }
-
             rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
         }
         genererJSONres(tabres);
