@@ -10,6 +10,28 @@ using Engine.MultipleChoices;
 using Engine.AskNum;
 // using Extra.SendJson;
 
+// -------------------------------------------------------------------
+// TODO
+//
+// Les inputs en bas total width, calculed height
+// Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
+//
+// Ajouter un menu pour créer une nouvelle réservation avec le logo de la CAN.
+//
+// Faire en sorte que les inputs soient centrés aussi en hauteur dans le terminal.
+// Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent en fonction de la taille du terminal
+// Faire en sorte qu'une taille minimale soit imposée pour le terminal
+// Faire en sorte qu'on puisse voir les réponses du client dans une instance de réservation
+// Ajouter un moyen de revenir sur une réponse (Menu accessible avec une touche en particulier)
+//
+// -------------------------------------------------------------------
+
+
+
+
+
+
+
 class Program
 {
     // ---------------------------------------------------------------
@@ -107,7 +129,7 @@ class Program
         int heure = 0, jour = 0;
 
         jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
-        heure = DemanderHoraire(jour, dico) + 1;        // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n
+        heure = DemanderHoraireGL(jour, dico) + 1;        // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n
 
         info = trajet12(dico,jour,heure);
 
@@ -140,9 +162,11 @@ class Program
         // jour = DemanderJour();
         jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
 
-        menuJour34(jour,dico);
-        Console.WriteLine("Pour quel heure voulez-vous réserver ? : ");
-        heure = int.Parse(Console.ReadLine());
+        // menuJour34(jour,dico);
+        // Console.WriteLine("Pour quel heure voulez-vous réserver ? : ");
+        // heure = int.Parse(Console.ReadLine());
+        heure = DemanderHorairePQ(jour, dico) + 1;
+
         info = trajet34(dico,jour,heure);
 
         datetime = getDate();
@@ -170,25 +194,6 @@ class Program
         tabres.Add(r);
         
     }
-
-    // Affiche les heures disponible pour le jour voulu pour les trajet 1,2
-    static void menuJour12(int jour, Dictionary<int, List<string>> dictLG)
-    {
-
-        Console.WriteLine("Voici les horraires de bateau disponible pour ce jour : \n");
-        foreach (var item in dictLG.Keys)
-        {
-            if (jour == item)
-            {
-                for (int j = 0; j < dictLG[item].Count; j++)
-                {
-                    Console.Write($"Horraire {j + 1} --> {dictLG[item][j]} \n");
-                }
-                Console.WriteLine();
-            }
-        }
-    }
-
 
     // Affiche les heures disponible pour le jour voulu pour les trajet 3,4
     static void menuJour34(int jour, Dictionary<int, List<List<string>>> dico)
@@ -240,7 +245,8 @@ class Program
     }
 
     // Selectionne l'heure voulu dans un dictionnaire pour les trajet 3,4
-    static List<string> trajet34(Dictionary<int, List<List<string>>> dico, int jour, int heure){
+    static List<string> trajet34(Dictionary<int, List<List<string>>> dico, int jour, int heure)
+    {
 
         // Decla
         List<string> info = new List<string>();
@@ -345,15 +351,38 @@ class Program
         return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
     }
 
-
-    static List<string> ExtractHoraires(int jour, Dictionary<int, List<string>> dictLG)
+    // Extraire les horaires en fonction du jour pour GL
+    static List<string> ExtractHorairesGL(int jour, Dictionary<int, List<string>> dictLG)
     {
         List<string> res = new List<string>();
         List<string> temp = dictLG[jour];
         
         for (int j = 0; j < temp.Count; j++)
         {
-            res.Add($"{j+1} - {temp[j]} - Oui");
+            res.Add($"{temp[j]}     Oui{new string(' ', 30)}");
+        }
+
+        return res;
+    }
+
+    // Extraire les horaires en fonction du jour pour PQ
+    static List<Pair<string, bool>> ExtractHorairesPQ(int jour, Dictionary<int, List<List<string>>> dictQP)
+    {
+        List<Pair<string, bool>> res = new List<Pair<string, bool>>();
+        List<List<string>> horraires_jour = dictQP[jour];
+        Pair<string, bool> temp;
+
+        for (int i = 0; i < horraires_jour.Count; i++)
+        {
+            // for (int j = 0; i < horraires_jour[i].Count; i++)
+            // {
+            temp = new Pair<string, bool>
+            (
+                horraires_jour[i][0].Replace("\"", ""),
+                horraires_jour[i][2]=="\"true\""
+            );
+            res.Add(temp);
+            // }
         }
 
         return res;
@@ -367,7 +396,8 @@ class Program
     struct Pair<T1, T2>
     {
         // Pair permet de faire un couple de valeur comme (a,b) en python mais modifiable
-        // permet de soit retoouruner la valeur (get) 
+        // Equivalent à std::pair en c++
+        // permet de soit retoouruner la valeur (get)
         // ou modifier la valeur (set)
         public T1 First { get; set; }
         public T2 Second { get; set; }
@@ -517,10 +547,10 @@ class Program
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 3;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
 
         Console.Clear();
 
@@ -533,7 +563,7 @@ class Program
             cadre.Draw();                           // On affiche le cadre
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($" {text} ");
+            Console.Write($"[ {text} ]");
 
             input.Draw();                           // On affiche le texte actuel de l'input
             input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
@@ -553,18 +583,17 @@ class Program
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
-        int size = 50;
 
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 6;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
+        int x1_cadre = 1;
+        int y1_cadre = height - 9;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
 
         string[] choices = {
-            "1 - Lorient -> Groix",
-            "2 - Groix -> Lorient",
-            "3 - Quiberon -> Le Palais",
-            "4 - Le Palais -> Quiberon"
+            "Lorient   -> Groix",
+            "Groix     -> Lorient",
+            "Quiberon  -> Le Palais",
+            "Le Palais -> Quiberon"
         };
 
         Console.Clear();
@@ -578,7 +607,7 @@ class Program
             cadre.Draw();
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine(" Pour quel trajet voulez-vous réserver ? ");
+            Console.WriteLine("[ Pour quel trajet voulez-vous réserver ? ]");
             
             multiplechoices.Draw();
 
@@ -594,59 +623,15 @@ class Program
         return multiplechoices.GetSelectedIndex();
     }
 
-    static int DemanderHoraire(int jour, Dictionary<int, List<string>> dico)
-    {
-        int width = Console.WindowWidth;
-        int height = Console.WindowHeight;
-        int size = 50;
-
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 7;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
-
-        List<string> horraires = ExtractHoraires(jour, dico);
-        string[] choices = new string[horraires.Count];
-        for (int i = 0; i < horraires.Count; i++)
-        {
-            choices[i] = horraires[i];
-        }
-
-        Console.Clear();
-
-        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
-        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 1, choices);
-        
-        while (!multiplechoices.IsEntered())
-        {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write(" Pour quel heure voulez-vous réserver ? ");
-
-            multiplechoices.Draw();
-
-            if (Console.KeyAvailable)
-            {
-                var key = Console.ReadKey(true);
-                multiplechoices.HandleKey(key);
-            }
-
-            Thread.Sleep(30);
-        }
-        return multiplechoices.GetSelectedIndex();
-    }
-
     static int DemanderNombre(string text, string subtext, int min, int max)
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
-        int size = 50;
 
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 3;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
 
         Console.Clear();
 
@@ -662,7 +647,7 @@ class Program
             asknum.Draw();
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine($" {text} ");
+            Console.WriteLine($"[ {text} ]");
 
             if (Console.KeyAvailable)
             {
@@ -680,12 +665,11 @@ class Program
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
-        int size = 50;
 
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 3;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
 
         string[] choices = {"Oui", "Non"};
 
@@ -699,7 +683,7 @@ class Program
             cadre.Draw();
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($" {text} ");
+            Console.Write($"[ {text} ]");
 
             multiplechoices.Draw();
 
@@ -718,12 +702,11 @@ class Program
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
-        int size = 100;
 
-        int x1_cadre = width / 2 - size / 2 - 1;
-        int y1_cadre = height / 2 - 6;
-        int x2_cadre = width / 2 + size / 2 + 1;
-        int y2_cadre = height / 2 + 1;
+        int x1_cadre = 1;
+        int y1_cadre = height - 9;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
 
         string[] choices = {
             "Trotinette électrique",
@@ -749,7 +732,7 @@ class Program
             cadre.Draw();
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($" Quel type de véhicule ");
+            Console.Write($"[ Quel type de véhicule ]");
 
             multiplechoices.Draw();
 
@@ -763,6 +746,108 @@ class Program
         }
         return multiplechoices.GetSelectedIndex();   
     }
+
+    static int DemanderHoraireGL(int jour, Dictionary<int, List<string>> dico)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 8;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        List<string> horraires = ExtractHorairesGL(jour, dico);
+        string[] choices = new string[horraires.Count];
+        for (int i = 0; i < horraires.Count; i++)
+        {
+            choices[i] = horraires[i];
+        }
+
+        y1_cadre -= horraires.Count-1;
+
+        Console.Clear();
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
+        Console.Write("Horraire  Possibilité d'emmener un véhicule");
+        
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
+
+            multiplechoices.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                multiplechoices.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        return multiplechoices.GetSelectedIndex();
+    }
+
+    static int DemanderHorairePQ(int jour, Dictionary<int, List<List<string>>> dico)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 8;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        List<Pair<string, bool>> horraires = ExtractHorairesPQ(jour, dico);
+        string[] choices = new string[horraires.Count];
+        string temp_text;
+        for (int i = 0; i < horraires.Count; i++)
+        {
+            if (horraires[i].Second) { temp_text = "Oui"; } 
+            else { temp_text = "Non"; }
+            choices[i] = $"{horraires[i].First}     {temp_text}{new string(' ', 30)}";
+        }
+
+        y1_cadre -= horraires.Count-1;
+
+        Console.Clear();
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
+        Console.Write("Horraire  Possibilité d'emmener un véhicule");
+        
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
+
+            multiplechoices.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                multiplechoices.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        return multiplechoices.GetSelectedIndex();
+    }
+
+    // static int DemanderPassager()
+    // {
+
+    // }
 
     // ---------------------------------------------------------------
     // Partie principale du programme
@@ -780,9 +865,9 @@ class Program
 
         // Déclaration
         int nbRes = 0;
-        // bool estFaux = true;
         int trajet; // Liaison de la reservation
-        string nom, rep = "";
+        string nom;
+        bool rep = true;
         List<Reservation> tabres = new List<Reservation>();
         Dictionary<int, List<string>> dictLG = new Dictionary<int, List<string>>();
         Dictionary<int, List<string>> dictGL = new Dictionary<int, List<string>>();
@@ -790,24 +875,17 @@ class Program
         Dictionary<int, List<List<string>>> dictPQ = new Dictionary<int, List<List<string>>>();
 
         // ---------------------------------------------------------------------------------------
-        // {Emile} remplire ces bases si elles sont demandées uniquement ???
+        // TODO {Emile} remplire ces bases si elles sont demandées uniquement ???
         // ---------------------------------------------------------------------------------------
-        // remplissage du dictionnaire des horraires Lorient --> Groix
-        dictLG = RempBase(1);
-        // remplissage du dictionnaire des horraires Groix --> Lorient
-        dictGL = RempBase(2);
-        // remplissage du dictionnaire des horraires Quiberon --> LePalais
-        dictQP = RempSpe(3);
-        // remplissage du dictionnaire des horraires LePalais --> Quiberon
-        dictPQ = RempSpe(4);
+        dictLG = RempBase(1);   // remplissage du dictionnaire des horraires Lorient --> Groix
+        dictGL = RempBase(2);   // remplissage du dictionnaire des horraires Groix --> Lorient
+        dictQP = RempSpe(3);    // remplissage du dictionnaire des horraires Quiberon --> LePalais
+        dictPQ = RempSpe(4);    // remplissage du dictionnaire des horraires LePalais --> Quiberon
 
-        // Console.WriteLine("Pour quel nom réservez-vous ? : ");
-        // nom = Console.ReadLine();
         nom = InputSimple("Pour quel nom réservez-vous ?", 50);
 
-        while (rep != "Non")
+        while (rep)
         {
-            rep = "";
             trajet = DemanderTrajet();
 
             // Selection du trajet
@@ -830,24 +908,27 @@ class Program
                     break;
             }
 
-            nbRes++; // Le nombre de réservation faite
+            nbRes++;
             
             Console.Clear();
             
-            while (rep != "Oui" && rep != "Non")
-            {
-                Console.WriteLine("Voulez-vous faire une autre reservation ? : ");
-                rep = Console.ReadLine();
+            // // TODO : à changer pour une méthode délocalisée
+            // while (rep != "Oui" && rep != "Non")
+            // {
+            //     Console.WriteLine("Voulez-vous faire une autre reservation ? : ");
+            //     rep = Console.ReadLine();
 
-                if (rep != "Oui" && rep != "Non")
-                {
-                    Console.WriteLine("valeur non conforme : recomencer");
-                }
-                else
-                {
-                    break;
-                }
-            }
+            //     if (rep != "Oui" && rep != "Non")
+            //     {
+            //         Console.WriteLine("valeur non conforme : recomencer");
+            //     }
+            //     else
+            //     {
+            //         break;
+            //     }
+            // }
+
+            rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
         }
         genererJSONres(tabres);
     }
