@@ -20,10 +20,11 @@ namespace Engine.Cadre
         // Efface tout l'intérieur du cadre
         public void Clear()
         {
-            for (int i = y1+1; i < y2; i++)
+            string espaces = new string(' ', x2 - x1);      // déclarer ici comme ça on ne recréer pas à chaque fois la chaine
+            for (int i = y1; i <= y2; i++)
             {
-                Console.SetCursorPosition(x1+1, i);
-                Console.Write(new string(' ', x2 - x1 - 2));
+                Console.SetCursorPosition(x1, i);
+                Console.Write(espaces);
             }
         }
 

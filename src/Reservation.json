@@ -1,17 +1,20 @@
 [
   {
     "reservation": {
-      "nom": "",
-      "idLiaison": 0,
-      "date": "2025-11-01",
-      "heure": "09:45",
-      "horodatage": "2025-12-21 18:12:18"
+      "nom": "Flatter",
+      "idLiaison": 2,
+      "date": "2025-11-04",
+      "heure": "\"18:15\"",
+      "horodatage": "2025-12-22 23:17:09"
     },
     "passagers": [
-      {"nom": "", "prenom": "", "codeCategorie": "bebe"}
+      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
+      {"nom": "Metz", "prenom": "Baptiste", "codeCategorie": "je1825"}
     ],
     "vehicules": [
-      {"codeCategorie": "cat4", "quatite": 1}
+      {"codeCategorie": "camp", "quatite": 1},
+      {"codeCategorie": "cat1", "quatite": 1},
+      {"codeCategorie": "velo", "quatite": 1}
     ]
   }
 ]

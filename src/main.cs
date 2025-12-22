@@ -15,18 +15,12 @@ using Engine.AskNum;
 //
 // Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
 //
-// Ajouter un menu pour créer une nouvelle réservation ; avec le logo de la CAN.
-//
 // Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent dynamiquement en fonction de la taille du terminal.
 // Faire en sorte qu'une taille minimale soit imposée pour le terminal.
 // Faire en sorte qu'on puisse voir les réponses du client lors d'une réservation.
 // Ajouter un moyen de revenir sur une réponse (Menu accessible avec une touche en particulier).
 //
 // -------------------------------------------------------------------
-
-
-
-
 
 
 
@@ -463,7 +457,6 @@ class Program
 
     struct Vehicules
     {
-
         public string type;
 
         public Vehicules(string tp)
@@ -565,6 +558,8 @@ class Program
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
+        Console.Write($"w:{width}, h:{height}");
+
         int x_logo = width/2 - 41;
         int y_logo = 3;
 
@@ -580,9 +575,8 @@ class Program
         Console.Write("Appuyez sur <entrer> pour faire une réservation...");
         cadre.Draw();
         Console.ReadLine();
-
+        Console.Clear();
     }
-
 
     static string InputSimple(string text, int size)
     {
@@ -593,8 +587,6 @@ class Program
         int y1_cadre = height - 6;
         int x2_cadre = width - 1;
         int y2_cadre = height - 2;
-
-        Console.Clear();
 
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
@@ -617,7 +609,7 @@ class Program
 
             Thread.Sleep(5);
         }
-
+        cadre.Clear();
         return input.GetText();
     }
 
@@ -637,8 +629,6 @@ class Program
             "Quiberon  -> Le Palais",
             "Le Palais -> Quiberon"
         };
-
-        Console.Clear();
 
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 1, choices);
@@ -661,7 +651,7 @@ class Program
 
             Thread.Sleep(30);
         }
-
+        cadre.Clear();
         return multiplechoices.GetSelectedIndex();
     }
 
@@ -674,8 +664,6 @@ class Program
         int y1_cadre = height - 6;
         int x2_cadre = width - 1;
         int y2_cadre = height - 2;
-
-        Console.Clear();
 
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         AskNum asknum = new AskNum(x1_cadre+3, y1_cadre+2, min, max);
@@ -699,7 +687,7 @@ class Program
 
             Thread.Sleep(30);
         }
-
+        cadre.Clear();
         return asknum.GetText();
     }
 
@@ -714,8 +702,6 @@ class Program
         int y2_cadre = height - 2;
 
         string[] choices = {"Oui", "Non"};
-
-        Console.Clear();
 
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 2, choices);
@@ -737,6 +723,7 @@ class Program
 
             Thread.Sleep(30);
         }
+        cadre.Clear();
         return (multiplechoices.GetSelectedIndex() == 0);
     }
 
@@ -764,8 +751,6 @@ class Program
             "Camping car - Véhicule > 2m10 de haut"
         };
 
-        Console.Clear();
-
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 3, choices);
 
@@ -786,6 +771,7 @@ class Program
 
             Thread.Sleep(30);
         }
+        cadre.Clear();
         return multiplechoices.GetSelectedIndex();   
     }
 
@@ -807,8 +793,6 @@ class Program
         }
 
         y1_cadre -= horraires.Count-1;
-
-        Console.Clear();
 
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
@@ -833,6 +817,7 @@ class Program
 
             Thread.Sleep(30);
         }
+        cadre.Clear();
         return multiplechoices.GetSelectedIndex();
     }
 
@@ -858,8 +843,6 @@ class Program
 
         y1_cadre -= horraires.Count-1;
 
-        Console.Clear();
-
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
 
@@ -883,6 +866,7 @@ class Program
 
             Thread.Sleep(30);
         }
+        cadre.Clear();
         return multiplechoices.GetSelectedIndex();
     }
 
