@@ -13,6 +13,9 @@ using Engine.AskNum;
 // -------------------------------------------------------------------
 // TODO
 //
+// < IMPORTANT >
+// Il faut ajouter une option pour automatiquement replir le retour si demandé.
+//
 // Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
 //
 // Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent dynamiquement en fonction de la taille du terminal.
@@ -432,15 +435,15 @@ class Program
             nom = nm;
             prenom = pn;
             
-            if (age >= 25)
+            if (age >= 26)
             {
                 code = "adu26p";
             } 
-            else if (age < 25 && age > 17)
+            else if (age <= 25 && age >= 18)
             {
                 code = "je1825";
             }
-            else if (age < 18 && age > 3)
+            else if (age <= 17 && age >= 4)
             {
                 code = "enf417";
             }
@@ -448,10 +451,11 @@ class Program
             {
                 code = "bebe";
             }
-            else
+            else if (age == -1)
             {
-                code = "tvieux";
+                code = "ancomp";
             }
+            else { code = null; }
         }
     }
 
@@ -499,6 +503,7 @@ class Program
             vehicules = new List<Vehicules>();
 
             // ---- Début de la récolte d'information ----
+            // TODO : délocaliser les demandes d'infos en plusieurs fonctions
 
             nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
 
@@ -511,6 +516,20 @@ class Program
 
                 passager = new Passagers(name,pname,age);
                 passagers.Add(passager);
+            }
+
+            // Animaux de compagnie
+            bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
+            if (animauxdeCompagnie)
+            {
+                int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
+                for (int i = 0; i < nbAnimauxDeCompagnie; i++) {
+                    name = InputSimple($"Nom de l'animal de compagnie n°{i+1} ?", 50);
+                    pname = InputSimple($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
+
+                    passager = new Passagers(name,pname,-1);
+                    passagers.Add(passager);
+                }
             }
             
             // Si les véhicules sont autorisés
@@ -558,7 +577,8 @@ class Program
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        Console.Write($"w:{width}, h:{height}");
+        // {DEBUG}
+        // Console.Write($"w:{width}, h:{height}");
 
         int x_logo = width/2 - 41;
         int y_logo = 3;
@@ -874,10 +894,45 @@ class Program
     // Partie principale du programme
     // ---------------------------------------------------------------
 
+    // Vérifie si la taille minimale du terminale à été respectée.
+    // static void VerifBonneTaille()
+    // {
+    //     int width = Console.WindowWidth;
+    //     int height = Console.WindowHeight;
+
+    //     int i = 0;
+
+    //     while (width < 134 || height < 36)
+    //     {
+    //         Console.Clear();
+    //         Console.WriteLine($"La taille actuelle de votre terminal est :\nLargeur : {width}\nHauteur : {height}");
+    //         Console.WriteLine("\nPour obtenir une expérience plaisante, veuillez redimensioner la taille de votre terminal,\nou baisser la taille de la police d'écriture de votre terminal.");
+    //         if (i > 10)
+    //         {
+    //             Console.WriteLine("\n\nSi vous êtes dans l'incapacité de redimenssioner votre terminal,\nou si vous voulez conserver la taille actuelle appuyez sur <entrer>.");
+    //             if (Console.KeyAvailable)
+    //             {
+    //                 var key = Console.ReadKey(true);
+    //                 if (key.Key == ConsoleKey.Enter)
+    //                 {
+    //                     break;
+    //                 }
+    //             }
+    //         }
+    //         Thread.Sleep(500);
+    //         i++;
+    //         width = Console.WindowWidth;
+    //         height = Console.WindowHeight;
+    //     }
+    //     Console.Clear();
+    //     Thread.Sleep(150);
+    // }
+
     static void InitialisationConsole()
     {
         Console.Clear();
         Console.CursorVisible = false;
+        // VerifBonneTaille();
     }
 
     static void Principale()
