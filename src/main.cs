@@ -124,7 +124,12 @@ class Program
         int heure = 0, jour = 0;
 
         jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
+        Console.SetCursorPosition(0, 2);
+        Console.Write($"Date de réservation : {jour} / Novembre / 2025");
+        
         heure = DemanderHoraireGL(jour, dico) + 1;        // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n
+        Console.SetCursorPosition(0, 3);
+        Console.Write($"Horraire sélectionnée : {dico[jour+1][heure]}");
 
         info = trajet12(dico,jour,heure);
 
@@ -138,14 +143,14 @@ class Program
         {
             date = $"{info.First}";
         }
-
+        Console.Clear();
         Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info.Second, $"{datetime.Second}{datetime.First}", true);
 
         tabres.Add(r);
     }
 
     // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
-    static void reserver34(string nom,Dictionary<int, List<List<string>>> dico, int trajet, List<Reservation> tabres)
+    static void reserver34(string nom, Dictionary<int, List<List<string>>> dico, int trajet, List<Reservation> tabres)
     {
         //decla
         List<string> info;
@@ -154,13 +159,13 @@ class Program
         int heure = 0, jour = 0;
         bool verif;
 
-        // jour = DemanderJour();
         jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
+        Console.SetCursorPosition(0, 2);
+        Console.Write($"Date de réservation : {jour} / Novembre / 2025");
 
-        // menuJour34(jour,dico);
-        // Console.WriteLine("Pour quel heure voulez-vous réserver ? : ");
-        // heure = int.Parse(Console.ReadLine());
-        heure = DemanderHorairePQ(jour, dico) + 1;
+        heure = DemanderHorairePQ(jour, dico);
+        Console.SetCursorPosition(0, 3);
+        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");   // Ca marche, je ne sais pas comment ni pourquoi, mais ça marche. (par tatonement btw)
 
         info = trajet34(dico,jour,heure);
 
@@ -184,6 +189,7 @@ class Program
             verif = false;
         }
 
+        Console.Clear();
         Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
 
         tabres.Add(r);
@@ -447,7 +453,7 @@ class Program
             {
                 code = "enf417";
             }
-            else if (age <= 3)
+            else if (age <= 3 && age >= 0)
             {
                 code = "bebe";
             }
@@ -455,7 +461,7 @@ class Program
             {
                 code = "ancomp";
             }
-            else { code = null; }
+            else { code = null; }       // Impossible mais on protège
         }
     }
 
@@ -508,6 +514,8 @@ class Program
             nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
 
             // Remplissage du tableau des passagers
+            Console.SetCursorPosition(0, 0);
+            Console.Write($"Nom{new string(' ', 17)}Prénom{new string(' ', 14)}Age");
             for (int i = 0; i < nbPassager; i++)
             {
                 name = InputSimple($"Nom de la personne n°{i+1} ?", 50);
@@ -516,6 +524,9 @@ class Program
 
                 passager = new Passagers(name,pname,age);
                 passagers.Add(passager);
+
+                Console.SetCursorPosition(0, 1+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.Write($"{name}{new string(' ', 20-name.Length)}{pname}{new string(' ', 20-pname.Length)}{age}");
             }
 
             // Animaux de compagnie
@@ -894,45 +905,47 @@ class Program
     // Partie principale du programme
     // ---------------------------------------------------------------
 
-    // Vérifie si la taille minimale du terminale à été respectée.
-    // static void VerifBonneTaille()
-    // {
-    //     int width = Console.WindowWidth;
-    //     int height = Console.WindowHeight;
+    // Affiche un petit menu pendant <i> secondes pour proposer une expérience optimale.
+    static void MessageDebut()
+    {
+        Console.Clear();
 
-    //     int i = 0;
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
 
-    //     while (width < 134 || height < 36)
-    //     {
-    //         Console.Clear();
-    //         Console.WriteLine($"La taille actuelle de votre terminal est :\nLargeur : {width}\nHauteur : {height}");
-    //         Console.WriteLine("\nPour obtenir une expérience plaisante, veuillez redimensioner la taille de votre terminal,\nou baisser la taille de la police d'écriture de votre terminal.");
-    //         if (i > 10)
-    //         {
-    //             Console.WriteLine("\n\nSi vous êtes dans l'incapacité de redimenssioner votre terminal,\nou si vous voulez conserver la taille actuelle appuyez sur <entrer>.");
-    //             if (Console.KeyAvailable)
-    //             {
-    //                 var key = Console.ReadKey(true);
-    //                 if (key.Key == ConsoleKey.Enter)
-    //                 {
-    //                     break;
-    //                 }
-    //             }
-    //         }
-    //         Thread.Sleep(500);
-    //         i++;
-    //         width = Console.WindowWidth;
-    //         height = Console.WindowHeight;
-    //     }
-    //     Console.Clear();
-    //     Thread.Sleep(150);
-    // }
+        string message = "Pour une meilleur expérience, veuillez mettre le terminal en plein écran.";
+
+        int x1 = width/2 - message.Length/2 - 2;
+        int y1 = height/2 - 3;
+        int x2 = width/2 + message.Length/2 + 3;
+        int y2 = height/2 + 3;
+
+        Cadre cadre = new Cadre(x1, y1, x2, y2);
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1 + 2, y1 + 3);
+        Console.Write(message);
+
+        int i = 9;
+        while (i > 0)
+        {
+            Console.SetCursorPosition(width/2 - 12, height/2 - 2);
+            Console.Write($"{new string(' ', 10 - i)}{new string('=', i)} {i} {new string('=', i)}{new string(' ', 10)}");
+            Console.SetCursorPosition(width/2 - 12, height/2 + 2);
+            Console.Write($"{new string(' ', 10 - i)}{new string('=', i)} {i} {new string('=', i)}{new string(' ', 10)}");
+            i -= 1;
+            Thread.Sleep(1000);
+        }
+
+        Console.Clear();
+    }
 
     static void InitialisationConsole()
     {
         Console.Clear();
         Console.CursorVisible = false;
         // VerifBonneTaille();
+        MessageDebut();
     }
 
     static void Principale()
@@ -961,27 +974,33 @@ class Program
         Menu();
 
         nom = InputSimple("Pour quel nom réservez-vous ?", 50);
+        Console.SetCursorPosition(0, 0);
+        Console.Write($"Réservation au nom de : {nom}");
 
         while (rep)
         {
             trajet = DemanderTrajet();
-
+            Console.SetCursorPosition(0, 1);
             // Selection du trajet
             switch (trajet+1)
             {
                 case 1:
+                    Console.Write($"Trajet choisi : Lorient -> Groix");
                     reserver12(nom,dictLG,trajet,tabres);
                     break;
 
                 case 2:
+                    Console.Write($"Trajet choisi : Groix -> Lorient");
                     reserver12(nom,dictGL,trajet,tabres);
                     break;
 
                 case 3:
+                    Console.Write($"Trajet choisi : Quiberon -> Le Palais");
                     reserver34(nom,dictQP,trajet,tabres);
                     break;
 
                 case 4:
+                    Console.Write($"Trajet choisi : Le Palais -> Quiberon");
                     reserver34(nom,dictPQ,trajet,tabres);
                     break;
             }

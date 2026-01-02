@@ -3,36 +3,22 @@
     "reservation": {
       "nom": "Flatter",
       "idLiaison": 2,
-      "date": "2025-11-06",
-      "heure": "18:00",
-      "horodatage": "2025-12-22 23:51:41"
+      "date": "2025-11-04",
+      "heure": "\"09:30\"",
+      "horodatage": "2026-01-02 02:22:56"
     },
     "passagers": [
-      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
-      {"nom": "Metz", "prenom": "Baptiste", "codeCategorie": "je1825"},
-      {"nom": "Flatter", "prenom": "Elise", "codeCategorie": "enf417"}
+      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "enf417"},
+      {"nom": "Metz", "prenom": "Baptiste", "codeCategorie": "adu26p"},
+      {"nom": "Flatter", "prenom": "Elise", "codeCategorie": "bebe"},
+      {"nom": "Metz", "prenom": "Juno", "codeCategorie": "bebe"}
     ],
     "vehicules": [
-      {"codeCategorie": "velo", "quatite": 2},
-      {"codeCategorie": "camp", "quatite": 1},
-      {"codeCategorie": "moto", "quatite": 1}
-    ]
-  },
-
-  {
-    "reservation": {
-      "nom": "Flatter",
-      "idLiaison": 1,
-      "date": "2025-11-07",
-      "heure": "15:00",
-      "horodatage": "2025-12-22 23:51:41"
-    },
-    "passagers": [
-      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
-      {"nom": "Metz", "prenom": "Baptiste", "codeCategorie": "je1825"}
-    ],
-    "vehicules": [
-      {"codeCategorie": "cartand", "quatite": 2}
+      {"codeCategorie": "cat4", "quatite": 1},
+      {"codeCategorie": "moto", "quatite": 1},
+      {"codeCategorie": "velelec", "quatite": 1},
+      {"codeCategorie": "velo", "quatite": 1},
+      {"codeCategorie": "trot", "quatite": 1}
     ]
   }
 ]
