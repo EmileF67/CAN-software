@@ -15,6 +15,8 @@ using Engine.AskNum;
 //
 // < IMPORTANT >
 // Il faut ajouter une option pour automatiquement replir le retour si demandé.
+// Namespace DisplayTable pour afficher un tableau d'info : 
+//      on doit pouvoir moduler la taille, la séparation des éléments internes, le nombre de char par colonne.
 //
 // Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
 //
@@ -127,25 +129,18 @@ class Program
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de réservation : {jour} / Novembre / 2025");
         
-        heure = DemanderHoraireGL(jour, dico) + 1;        // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n
+        heure = DemanderHoraireGL(jour, dico);        
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire sélectionnée : {dico[jour+1][heure]}");
+        Console.Write($"Horraire sélectionnée : {dico[jour][heure]}");
 
-        info = trajet12(dico,jour,heure);
+        info = trajet12(dico,jour,heure+1); // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n, enfin je crois, nik
 
         datetime = getDate();
 
-        if (info.First < 10)
-        {
-            date = $"0{info.First}";
-        }
-        else
-        {
-            date = $"{info.First}";
-        }
-        Console.Clear();
-        Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info.Second, $"{datetime.Second}{datetime.First}", true);
+        date = $"{info.First}";
+        if (info.First < 10) { date = $"0{date}"; }
 
+        Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info.Second, $"{datetime.Second}{datetime.First}", true);
         tabres.Add(r);
     }
 
@@ -165,62 +160,21 @@ class Program
 
         heure = DemanderHorairePQ(jour, dico);
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");   // Ca marche, je ne sais pas comment ni pourquoi, mais ça marche. (par tatonement btw)
+        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");
 
-        info = trajet34(dico,jour,heure);
+        info = trajet34(dico,jour,heure+1); // Ca marche, je ne sais pas comment ni pourquoi, mais ça marche. (par tatonement btw)
 
         datetime = getDate();
 
-        if (int.Parse(info[0]) < 10)
-        {
-            date = $"0{info[0]}";
-        }
-        else
-        {
-            date = $"{info[0]}";
-        }
+        // Si inférieur à 10 on ajoute un 0 devant pour l'ergonomie
+        date = $"{info[0]}";
+        if (int.Parse(info[0]) < 10) { date = $"0{date}"; }
 
-        if (info[2] == "\"true\"")
-        {
-            verif = true;
-        }
-        else
-        {
-            verif = false;
-        }
+        verif = info[2] == "true";
 
-        Console.Clear();
         Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
-
         tabres.Add(r);
         
-    }
-
-    // Affiche les heures disponible pour le jour voulu pour les trajet 3,4
-    static void menuJour34(int jour, Dictionary<int, List<List<string>>> dico)
-    {
-
-        Console.WriteLine("Voici les horraires de bateau disponible pour ce jour : \n");
-        foreach (var item in dico.Keys)
-        {
-            if (jour == item)
-            {
-                for (int i = 0; i < dico[item].Count; i++)
-                {
-                    Console.Write($"Horraire {i+1} --> {dico[item][i][0]} \n");
-                    Console.Write($"Possibilité d'apporter un véhicule pour cette heure : ");
-                    if (dico[item][i][2] == dico[item][0][2])
-                    {
-                        Console.Write("Oui \n");
-                    }
-                    else
-                    {
-                        Console.Write("Non \n");
-                    }
-                }
-                Console.WriteLine();
-            }
-        }
     }
 
     // Selectionne l'heure voulu dans un dictionnaire pour les trajet 1,2
@@ -379,8 +333,8 @@ class Program
             // {
             temp = new Pair<string, bool>
             (
-                horraires_jour[i][0].Replace("\"", ""),
-                horraires_jour[i][2]=="\"true\""
+                horraires_jour[i][0],
+                horraires_jour[i][2]=="true"
             );
             res.Add(temp);
             // }
@@ -407,6 +361,20 @@ class Program
             }
         }
     }
+
+    static string FormaterColonne(string texte, int largeur)
+    {
+        if (texte.Length > largeur)
+        {
+            // -3 pour laisser la place aux "..."
+            return texte.Substring(0, largeur - 3) + "...";
+        }
+        else
+        {
+            return texte + new string(' ', largeur - texte.Length);
+        }
+    }
+
 
 
     // ---------------------------------------------------------------
@@ -512,10 +480,11 @@ class Program
             // TODO : délocaliser les demandes d'infos en plusieurs fonctions
 
             nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
+            Console.Clear();
 
             // Remplissage du tableau des passagers
             Console.SetCursorPosition(0, 0);
-            Console.Write($"Nom{new string(' ', 17)}Prénom{new string(' ', 14)}Age");
+            Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
             for (int i = 0; i < nbPassager; i++)
             {
                 name = InputSimple($"Nom de la personne n°{i+1} ?", 50);
@@ -526,7 +495,7 @@ class Program
                 passagers.Add(passager);
 
                 Console.SetCursorPosition(0, 1+i);            // +1 car on affiche les noms des colonnes au dessus
-                Console.Write($"{name}{new string(' ', 20-name.Length)}{pname}{new string(' ', 20-pname.Length)}{age}");
+                Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
             }
 
             // Animaux de compagnie
@@ -927,17 +896,29 @@ class Program
         Console.Write(message);
 
         int i = 9;
+
+        // Décompte de <i> secondes
         while (i > 0)
         {
-            Console.SetCursorPosition(width/2 - 12, height/2 - 2);
-            Console.Write($"{new string(' ', 10 - i)}{new string('=', i)} {i} {new string('=', i)}{new string(' ', 10)}");
-            Console.SetCursorPosition(width/2 - 12, height/2 + 2);
-            Console.Write($"{new string(' ', 10 - i)}{new string('=', i)} {i} {new string('=', i)}{new string(' ', 10)}");
-            i -= 1;
+            int x = width/2 - 12;
+
+            DrawLine(x, height/2 - 2, i);
+            DrawLine(x, height/2 + 2, i);
+
+            i--;
             Thread.Sleep(1000);
         }
 
         Console.Clear();
+    }
+
+    static void DrawLine(int x, int y, int i)
+    {
+        Console.SetCursorPosition(x, y);
+        string equals = new string('=', i);
+        string margin = new string(' ', 10 - i);
+        //              Margin | Equals | i | Equals | Wipe The Rest
+        Console.Write($"{margin}{equals} {i} {equals}{margin}");
     }
 
     static void InitialisationConsole()
