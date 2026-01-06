@@ -37,42 +37,16 @@ class Program
 
     // Permet de créer et de remplir un dictionnaire via un csv
     // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
-    static Dictionary<int, List<string>> RempBase(int trajet)
-    {
-
-        // Déclaration
-        string ligne;
-        char[] separateur = new char[] {';'};
-        string[] temp;
-        int i = 1;
-        Dictionary<int, List<string>> dico = new Dictionary<int, List<string>>();
-
-        if(File.Exists($"trajet{trajet}.csv"))
-        {
-            FileStream fs = new FileStream($"trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
-            StreamReader reserv = new StreamReader(fs);
-            while(!reserv.EndOfStream)
-            {
-                ligne = reserv.ReadLine();
-                temp = ligne.Split(separateur);
-                if (!dico.ContainsKey(i))
-                {
-                    dico[i] = new List<string>(); // Si dico[i] n'éxiste pas alors on crée la liste
-                }
-                for(int j = 1; j < temp.Length; j++)
-                {
-                    dico[i].Add(temp[j]); // Ajout des horraires
-                }
-                i++;
-            }
-        }
-
-        return dico;
-        
-    }
-
-    // Permet de créer et de remplir un dictionnaire via un csv
-    // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
+    // 
+    // Le format du csv doit être le suivant :
+    //     - Une ligne = Un jour
+    //     - Premier élément d'une ligne = numéro du jour
+    //     - Chaque horraire regroupe 3 type d'info :
+    //           - L'horraire
+    //           - Le bateau qui s'occupe de cette horraire
+    //           - Un booléen qui représent la possibilité d'emmener un véhicule
+    //
+    // Voici un exemple de jour : 4 ; 08:05;blue;true ; 11:00;blue;true ; 13:45;blue;true ; 16:15;blue;true ; 18:45;blue;true
     static Dictionary<int, List<List<string>>> RempSpe(int trajet)
     {
 
@@ -116,36 +90,8 @@ class Program
         
     }
 
-    // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé.
-    static void reserver12(string nom,Dictionary<int, List<string>> dico, int trajet, List<Reservation> tabres)
-    {
-        // Déclaration
-        Pair<int, string> info;
-        Pair<string, string> datetime;
-        string date = "";
-        int heure = 0, jour = 0;
-
-        jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
-        Console.SetCursorPosition(0, 2);
-        Console.Write($"Date de réservation : {jour} / Novembre / 2025");
-        
-        heure = DemanderHoraireGL(jour, dico);        
-        Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire sélectionnée : {dico[jour][heure]}");
-
-        info = trajet12(dico,jour,heure+1); // +1 parce qu'on a un décalage de 1 -> les horaires vont de 1 à n, enfin je crois, nik
-
-        datetime = getDate();
-
-        date = $"{info.First}";
-        if (info.First < 10) { date = $"0{date}"; }
-
-        Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info.Second, $"{datetime.Second}{datetime.First}", true);
-        tabres.Add(r);
-    }
-
     // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
-    static void reserver34(string nom, Dictionary<int, List<List<string>>> dico, int trajet, List<Reservation> tabres)
+    static Reservation reserver34(string nom, Dictionary<int, List<List<string>>> dico, int trajet)
     {
         //decla
         List<string> info;
@@ -173,30 +119,8 @@ class Program
         verif = info[2] == "true";
 
         Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
-        tabres.Add(r);
+        return r;
         
-    }
-
-    // Selectionne l'heure voulu dans un dictionnaire pour les trajet 1,2
-    static Pair<int, string> trajet12(Dictionary<int, List<string>> dico, int jour, int heure)
-    {
-
-        // Decla
-        Pair<int, string> info;
-        string heureRes = "";
-        
-
-        foreach (var item in dico.Keys)
-        {
-            if (jour == item)
-            {
-                heureRes = dico[item][heure-1];
-            }
-        }
-        
-        info = new Pair<int, string>(jour, heureRes);
-        
-        return info;
     }
 
     // Selectionne l'heure voulu dans un dictionnaire pour les trajet 3,4
@@ -304,20 +228,6 @@ class Program
     {
         if (s == null) return "";
         return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
-    }
-
-    // Extraire les horaires en fonction du jour pour GL
-    static List<string> ExtractHorairesGL(int jour, Dictionary<int, List<string>> dictLG)
-    {
-        List<string> res = new List<string>();
-        List<string> temp = dictLG[jour];
-        
-        for (int j = 0; j < temp.Count; j++)
-        {
-            res.Add($"{temp[j]}     Oui{new string(' ', 30)}");
-        }
-
-        return res;
     }
 
     // Extraire les horaires en fonction du jour pour PQ
@@ -775,52 +685,6 @@ class Program
         return multiplechoices.GetSelectedIndex();   
     }
 
-    static int DemanderHoraireGL(int jour, Dictionary<int, List<string>> dico)
-    {
-        int width = Console.WindowWidth;
-        int height = Console.WindowHeight;
-
-        int x1_cadre = 1;
-        int y1_cadre = height - 8;
-        int x2_cadre = width - 1;
-        int y2_cadre = height - 2;
-
-        List<string> horraires = ExtractHorairesGL(jour, dico);
-        string[] choices = new string[horraires.Count];
-        for (int i = 0; i < horraires.Count; i++)
-        {
-            choices[i] = horraires[i];
-        }
-
-        y1_cadre -= horraires.Count-1;
-
-        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
-        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
-
-        Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
-        Console.Write("Horraire  Possibilité d'emmener un véhicule");
-        
-        while (!multiplechoices.IsEntered())
-        {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
-
-            multiplechoices.Draw();
-
-            if (Console.KeyAvailable)
-            {
-                var key = Console.ReadKey(true);
-                multiplechoices.HandleKey(key);
-            }
-
-            Thread.Sleep(30);
-        }
-        cadre.Clear();
-        return multiplechoices.GetSelectedIndex();
-    }
-
     static int DemanderHorairePQ(int jour, Dictionary<int, List<List<string>>> dico)
     {
         int width = Console.WindowWidth;
@@ -939,18 +803,12 @@ class Program
         string nom;
         bool rep = true;
         List<Reservation> tabres = new List<Reservation>();
-        Dictionary<int, List<string>> dictLG = new Dictionary<int, List<string>>();
-        Dictionary<int, List<string>> dictGL = new Dictionary<int, List<string>>();
-        Dictionary<int, List<List<string>>> dictQP = new Dictionary<int, List<List<string>>>();
-        Dictionary<int, List<List<string>>> dictPQ = new Dictionary<int, List<List<string>>>();
-
-        // ---------------------------------------------------------------------------------------
-        // TODO {Emile} remplire ces bases si elles sont demandées uniquement ???
-        // ---------------------------------------------------------------------------------------
-        dictLG = RempBase(1);   // remplissage du dictionnaire des horraires Lorient --> Groix
-        dictGL = RempBase(2);   // remplissage du dictionnaire des horraires Groix --> Lorient
-        dictQP = RempSpe(3);    // remplissage du dictionnaire des horraires Quiberon --> LePalais
-        dictPQ = RempSpe(4);    // remplissage du dictionnaire des horraires LePalais --> Quiberon
+        // Dictionary<int, List<string>> dictLG = null;
+        // Dictionary<int, List<string>> dictGL = null;
+        Dictionary<int, List<List<string>>> dictLG = null;
+        Dictionary<int, List<List<string>>> dictGL = null;
+        Dictionary<int, List<List<string>>> dictQP = null;
+        Dictionary<int, List<List<string>>> dictPQ = null;
 
         Menu();
 
@@ -960,36 +818,41 @@ class Program
 
         while (rep)
         {
+            // Selection du trajet
             trajet = DemanderTrajet();
             Console.SetCursorPosition(0, 1);
-            // Selection du trajet
             switch (trajet+1)
             {
                 case 1:
+                    if (dictLG == null) { dictLG = RempSpe(1); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Lorient -> Groix");
-                    reserver12(nom,dictLG,trajet,tabres);
+                    tabres.Add(reserver34(nom, dictLG, trajet));
                     break;
 
                 case 2:
+                    if (dictGL == null) { dictGL = RempSpe(2); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Groix -> Lorient");
-                    reserver12(nom,dictGL,trajet,tabres);
+                    tabres.Add(reserver34(nom, dictGL, trajet));
                     break;
 
                 case 3:
+                    if (dictQP == null) { dictQP = RempSpe(3); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Quiberon -> Le Palais");
-                    reserver34(nom,dictQP,trajet,tabres);
+                    tabres.Add(reserver34(nom, dictQP, trajet));
                     break;
 
                 case 4:
+                    if (dictPQ == null) { dictPQ = RempSpe(4); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Le Palais -> Quiberon");
-                    reserver34(nom,dictPQ,trajet,tabres);
+                    tabres.Add(reserver34(nom, dictPQ, trajet));
                     break;
             }
 
-            nbRes++;
-            
+            Console.Clear();
+            DemanderOuiNon("Voulez-vous qu'on vous complète une réservation pour le retour ?");
             Console.Clear();
             rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
+            nbRes++;
         }
         genererJSONres(tabres);
     }
