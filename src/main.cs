@@ -46,25 +46,23 @@ class Program
     //           - Le bateau qui s'occupe de cette horraire
     //           - Un booléen qui représent la possibilité d'emmener un véhicule
     //
-    // Voici un exemple de jour : 4 ; 08:05;blue;true ; 11:00;blue;true ; 13:45;blue;true ; 16:15;blue;true ; 18:45;blue;true
+    // Voici un exemple de jour : 08:05;true ; 11:00;true ; 13:45;true ; 16:15;true ; 18:45;true
     static Dictionary<int, List<List<string>>> ExtraireDonneesCSV(int trajet)
     {
-
         // Déclaration
         string ligne;
-        char[] separateur = new char[] {';'};
         string[] temp;
-        int i = 1, j = 1;
+        int i = 1, j = 0;
         Dictionary<int, List<List<string>>> dico = new Dictionary<int, List<List<string>>>();
 
         if(File.Exists($"trajet{trajet}.csv"))
         {
             FileStream fs = new FileStream($"trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
-            StreamReader reserv = new StreamReader(fs);
-            while(!reserv.EndOfStream)
+            StreamReader donnees_trajet = new StreamReader(fs);
+            while(!donnees_trajet.EndOfStream)
             {
-                ligne = reserv.ReadLine();
-                temp = ligne.Split(separateur);
+                ligne = donnees_trajet.ReadLine();
+                temp = ligne.Split(';');
                 
                 if (!dico.ContainsKey(i))
                 {
@@ -72,16 +70,15 @@ class Program
                 }
 
                 
-                while(j+2 <= temp.Length)
+                while(j+2 <= temp.Length) // 2 -> 1 ça fait crash
                 {
                     List<string> tempL = new List<string>(); // Liste temporaire pour y mettre les infos en dessous
                     tempL.Add(temp[j]); // l'horraire
-                    tempL.Add(temp[j+1]); // type de bateau
-                    tempL.Add(temp[j+2]); // peut-on mettre des vehicules
+                    tempL.Add(temp[j+1]); // peut-on mettre des vehicules
                     dico[i].Add(tempL); // ajout de la liste au dico
-                    j+=3;
+                    j+=2;
                 }
-                j = 1;
+                j = 0;
                 i++;
             }
         }
@@ -136,7 +133,7 @@ class Program
         
         List<List<string>> item = dico[jour];
         heureRes = item[heure][0];
-        vehicules_autorises = item[heure][2];
+        vehicules_autorises = item[heure][1];
         
         info.Add($"{jour}");
         info.Add(heureRes);
@@ -163,23 +160,20 @@ class Program
     }
 
     // Extraire les horaires en fonction du jour pour PQ
-    static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dictQP)
+    static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dict)
     {
         List<Pair<string, bool>> res = new List<Pair<string, bool>>();
-        List<List<string>> horraires_jour = dictQP[jour];
+        List<List<string>> horraires_jour = dict[jour];
         Pair<string, bool> temp;
 
         for (int i = 0; i < horraires_jour.Count; i++)
         {
-            // for (int j = 0; i < horraires_jour[i].Count; i++)
-            // {
             temp = new Pair<string, bool>
             (
                 horraires_jour[i][0],
-                horraires_jour[i][2]=="true"
+                horraires_jour[i][1]=="true"
             );
             res.Add(temp);
-            // }
         }
 
         return res;
@@ -398,10 +392,9 @@ class Program
 
 
     // Génère le JSON de la réservation 
-    // Sacré merdier cette fonction MDRRRRR 
-    // Honnêtement, faut pas essayer de comprendre. Il faut juste savoir que ça écrit dans le json à la main.
     static void genererJSONres(List<Reservation> listeReservations)
     {
+        // Structure qui nous permet de
         StringBuilder sb = new StringBuilder();
         sb.Append("[");
 
@@ -703,6 +696,7 @@ class Program
         List<Pair<string, bool>> horraires = ExtractHoraires(jour, dico);
         string[] choices = new string[horraires.Count];
         string temp_text;
+
         for (int i = 0; i < horraires.Count; i++)
         {
             if (horraires[i].Second) { temp_text = "Oui"; } 
@@ -793,8 +787,8 @@ class Program
     {
         Console.Clear();
         Console.CursorVisible = false;
-        // VerifBonneTaille();
-        MessageDebut();
+        // TODO : A REACTIVER AVANT DE LACHER LE TOUT
+        // MessageDebut();
     }
 
     static void Debut()
@@ -823,30 +817,30 @@ class Program
         while (rep)
         {
             // Selection du trajet
-            trajet = DemanderTrajet();
+            trajet = DemanderTrajet()+1;
             Console.SetCursorPosition(0, 1);
-            switch (trajet+1)
+            switch (trajet)
             {
                 case 1:
-                    if (dictLG == null) { dictLG = ExtraireDonneesCSV(1); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictLG == null) { dictLG = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Lorient -> Groix");
                     listeReservations.Add(Reserver(nom, dictLG, trajet));
                     break;
 
                 case 2:
-                    if (dictGL == null) { dictGL = ExtraireDonneesCSV(2); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictGL == null) { dictGL = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Groix -> Lorient");
                     listeReservations.Add(Reserver(nom, dictGL, trajet));
                     break;
 
                 case 3:
-                    if (dictQP == null) { dictQP = ExtraireDonneesCSV(3); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictQP == null) { dictQP = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Quiberon -> Le Palais");
                     listeReservations.Add(Reserver(nom, dictQP, trajet));
                     break;
 
                 case 4:
-                    if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(4); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Le Palais -> Quiberon");
                     listeReservations.Add(Reserver(nom, dictPQ, trajet));
                     break;
