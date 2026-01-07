@@ -35,7 +35,7 @@ class Program
     // Déclarations de fonctions utilitaires
     // ---------------------------------------------------------------
 
-    // Permet de créer et de remplir un dictionnaire via un csv
+    // Permet de créer et de remplir un dictionnaire via un csv depuis le numéro du trajet passé en paramètre
     // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
     // 
     // Le format du csv doit être le suivant :
@@ -47,7 +47,7 @@ class Program
     //           - Un booléen qui représent la possibilité d'emmener un véhicule
     //
     // Voici un exemple de jour : 4 ; 08:05;blue;true ; 11:00;blue;true ; 13:45;blue;true ; 16:15;blue;true ; 18:45;blue;true
-    static Dictionary<int, List<List<string>>> RempSpe(int trajet)
+    static Dictionary<int, List<List<string>>> ExtraireDonneesCSV(int trajet)
     {
 
         // Déclaration
@@ -91,25 +91,28 @@ class Program
     }
 
     // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
-    static Reservation reserver34(string nom, Dictionary<int, List<List<string>>> dico, int trajet)
+    static Reservation Reserver(string nom, Dictionary<int, List<List<string>>> dico, int trajet)
     {
-        //decla
+        // Déclaration
         List<string> info;
         Pair<string, string> datetime;
-        string date = "";
-        int heure = 0, jour = 0;
+        string date;
+        int jour;
+        int heure;
         bool verif;
 
+        // Demande du jour
         jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de réservation : {jour} / Novembre / 2025");
 
-        heure = DemanderHorairePQ(jour, dico);
+        // Demande de l'heure
+        heure = DemanderHoraire(jour, dico);
         Console.SetCursorPosition(0, 3);
         Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");
 
-        info = trajet34(dico,jour,heure+1); // Ca marche, je ne sais pas comment ni pourquoi, mais ça marche. (par tatonement btw)
-
+        // Formatage + obtention de l'heure de la réservation
+        info = FormatageHorraire(dico,jour,heure);
         datetime = getDate();
 
         // Si inférieur à 10 on ajoute un 0 devant pour l'ergonomie
@@ -118,31 +121,26 @@ class Program
 
         verif = info[2] == "true";
 
-        Reservation r = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
-        return r;
+        Reservation reservation = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
+        return reservation;
         
     }
 
-    // Selectionne l'heure voulu dans un dictionnaire pour les trajet 3,4
-    static List<string> trajet34(Dictionary<int, List<List<string>>> dico, int jour, int heure)
+    // Selectionne l'heure voulu dans un dictionnaire pour le trajet donné
+    static List<string> FormatageHorraire(Dictionary<int, List<List<string>>> dico, int jour, int heure)
     {
-
-        // Decla
+        // Declaration
         List<string> info = new List<string>();
-        string heureRes = "";
-        string peut = "";
+        string heureRes;
+        string vehicules_autorises;
         
-
-        foreach (var item in dico.Keys)
-        {
-            if (jour == item)
-            {
-                heureRes = dico[item][heure-1][0];
-                peut = dico[item][heure-1][2];
-            }
-        }
+        List<List<string>> item = dico[jour];
+        heureRes = item[heure][0];
+        vehicules_autorises = item[heure][2];
         
-        info.Add($"{jour}"); info.Add(heureRes); info.Add(peut);
+        info.Add($"{jour}");
+        info.Add(heureRes);
+        info.Add(vehicules_autorises);
         
         return info;
     }
@@ -150,8 +148,8 @@ class Program
     // Permet d'obtenir la date de la réservation
     static Pair<string, string> getDate()
     {
-        string hour = "";
-        string date = "";
+        string hour;
+        string date;
         
         long timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         DateTime dateT = DateTimeOffset.FromUnixTimeSeconds(timestamp).UtcDateTime;
@@ -164,74 +162,8 @@ class Program
         return datetime;
     }
 
-    // Génère le JSON de la réservation 
-    // Sacré merdier cette fonction MDRRRRR 
-    // Honnêtement, faut pas essayer de comprendre. Il faut juste savoir que ça écrit dans le json à la main.
-    static void genererJSONres(List<Reservation> tabres)
-    {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("[");
-
-        for (int i = 0; i < tabres.Count; i++)
-        {
-            var r = tabres[i];
-            if (i > 0) sb.Append(",\n");
-
-            sb.Append("\n  {");
-            sb.Append("\n    \"reservation\": {");
-            sb.AppendFormat("\n      \"nom\": \"{0}\",", EscapeJson(r.nom));
-            sb.AppendFormat("\n      \"idLiaison\": {0},", r.id);
-            sb.AppendFormat("\n      \"date\": \"{0}\",", EscapeJson(r.date));
-            sb.AppendFormat("\n      \"heure\": \"{0}\",", EscapeJson(r.heure));
-            sb.AppendFormat("\n      \"horodatage\": \"{0}\"", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            sb.Append("\n    },");
-
-            // Pour chaque passagers
-            sb.Append("\n    \"passagers\": [");
-            for (int p = 0; p < r.passagers.Count; p++)
-            {
-                var pg = r.passagers[p];
-                if (p > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
-            }
-            sb.Append("\n    ],");
-
-            sb.Append("\n    \"vehicules\": [");
-            // compter les véhicules par type
-            Dictionary<string,int> counts = new Dictionary<string,int>();
-            foreach (var v in r.vehicules)
-            {
-                if (counts.ContainsKey(v.type)) counts[v.type]++;
-                else counts[v.type] = 1;
-            }
-            int vi = 0;
-            foreach (var kv in counts)
-            {
-                if (vi > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
-                vi++;
-            }
-            sb.Append("\n    ]");
-
-            sb.Append("\n  }");
-        }
-
-        sb.Append("\n]");
-
-        File.WriteAllText("Reservation.json", sb.ToString());
-
-        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
-    }
-
-    // Fonction utilitaire réservée à genererJSONres()
-    static string EscapeJson(string s)
-    {
-        if (s == null) return "";
-        return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
-    }
-
     // Extraire les horaires en fonction du jour pour PQ
-    static List<Pair<string, bool>> ExtractHorairesPQ(int jour, Dictionary<int, List<List<string>>> dictQP)
+    static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dictQP)
     {
         List<Pair<string, bool>> res = new List<Pair<string, bool>>();
         List<List<string>> horraires_jour = dictQP[jour];
@@ -343,6 +275,8 @@ class Program
         }
     }
 
+    // Inutile, à remplacer ??
+    // = un simple string
     struct Vehicules
     {
         public string type;
@@ -367,9 +301,9 @@ class Program
         // ---------------------------------------------------------------
         // Délocaliser les demandes d'infos pour remplir cette structure
         // ---------------------------------------------------------------
-        public Reservation(string nm ,int ide ,string dt ,string he ,string hV, bool peut)
+        public Reservation(string nm ,int ide ,string dt ,string he ,string hV, bool vehicules_autorises)
         {
-            // Note : peut = véhicules autorisés
+            // Note : vehicules_autorises = véhicules autorisés
 
             // Déclaration
             string name = "", pname = "", typeVehi = "";
@@ -397,8 +331,8 @@ class Program
             Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
             for (int i = 0; i < nbPassager; i++)
             {
-                name = InputSimple($"Nom de la personne n°{i+1} ?", 50);
-                pname = InputSimple($"Prénom de la personne n°{i+1} ?", 50);
+                name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
+                pname = DemanderTexte($"Prénom de la personne n°{i+1} ?", 50);
                 age = DemanderNombre($"Age de la personne n°{i+1} ?", "ans", 0, 130); // Sah y'a pas à être plus vieux que 130ans, c'est une dingz
 
                 passager = new Passagers(name,pname,age);
@@ -414,8 +348,8 @@ class Program
             {
                 int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
                 for (int i = 0; i < nbAnimauxDeCompagnie; i++) {
-                    name = InputSimple($"Nom de l'animal de compagnie n°{i+1} ?", 50);
-                    pname = InputSimple($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
+                    name = DemanderTexte($"Nom de l'animal de compagnie n°{i+1} ?", 50);
+                    pname = DemanderTexte($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
 
                     passager = new Passagers(name,pname,-1);
                     passagers.Add(passager);
@@ -423,7 +357,7 @@ class Program
             }
             
             // Si les véhicules sont autorisés
-            if (peut) {
+            if (vehicules_autorises) {
                 reponse = DemanderOuiNon("Emmener un ou plusieurs véhicules ?");
                 
                 if (reponse)
@@ -459,6 +393,77 @@ class Program
     }
 
     // ---------------------------------------------------------------
+    // Partie Génération du fichier JSON
+    // ---------------------------------------------------------------
+
+
+    // Génère le JSON de la réservation 
+    // Sacré merdier cette fonction MDRRRRR 
+    // Honnêtement, faut pas essayer de comprendre. Il faut juste savoir que ça écrit dans le json à la main.
+    static void genererJSONres(List<Reservation> listeReservations)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("[");
+
+        for (int i = 0; i < listeReservations.Count; i++)
+        {
+            var r = listeReservations[i];
+            if (i > 0) sb.Append(",\n");
+
+            sb.Append("\n  {");
+            sb.Append("\n    \"reservation\": {");
+            sb.AppendFormat("\n      \"nom\": \"{0}\",", EscapeJson(r.nom));
+            sb.AppendFormat("\n      \"idLiaison\": {0},", r.id);
+            sb.AppendFormat("\n      \"date\": \"{0}\",", EscapeJson(r.date));
+            sb.AppendFormat("\n      \"heure\": \"{0}\",", EscapeJson(r.heure));
+            sb.AppendFormat("\n      \"horodatage\": \"{0}\"", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.Append("\n    },");
+
+            // Pour chaque passagers
+            sb.Append("\n    \"passagers\": [");
+            for (int p = 0; p < r.passagers.Count; p++)
+            {
+                var pg = r.passagers[p];
+                if (p > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
+            }
+            sb.Append("\n    ],");
+
+            sb.Append("\n    \"vehicules\": [");
+            // compter les véhicules par type
+            Dictionary<string,int> counts = new Dictionary<string,int>();
+            foreach (var v in r.vehicules)
+            {
+                if (counts.ContainsKey(v.type)) counts[v.type]++;
+                else counts[v.type] = 1;
+            }
+            int vi = 0;
+            foreach (var kv in counts)
+            {
+                if (vi > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
+                vi++;
+            }
+            sb.Append("\n    ]");
+
+            sb.Append("\n  }");
+        }
+
+        sb.Append("\n]");
+
+        File.WriteAllText("Reservation.json", sb.ToString());
+
+        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
+    }
+
+    // Fonction utilitaire réservée à genererJSONres()
+    static string EscapeJson(string s)
+    {
+        if (s == null) return "";
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
+    }
+
+    // ---------------------------------------------------------------
     // Partie Fonction d'input d'information
     // ---------------------------------------------------------------
 
@@ -488,7 +493,7 @@ class Program
         Console.Clear();
     }
 
-    static string InputSimple(string text, int size)
+    static string DemanderTexte(string text, int size)
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
@@ -685,7 +690,7 @@ class Program
         return multiplechoices.GetSelectedIndex();   
     }
 
-    static int DemanderHorairePQ(int jour, Dictionary<int, List<List<string>>> dico)
+    static int DemanderHoraire(int jour, Dictionary<int, List<List<string>>> dico)
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
@@ -695,7 +700,7 @@ class Program
         int x2_cadre = width - 1;
         int y2_cadre = height - 2;
 
-        List<Pair<string, bool>> horraires = ExtractHorairesPQ(jour, dico);
+        List<Pair<string, bool>> horraires = ExtractHoraires(jour, dico);
         string[] choices = new string[horraires.Count];
         string temp_text;
         for (int i = 0; i < horraires.Count; i++)
@@ -766,8 +771,8 @@ class Program
         {
             int x = width/2 - 12;
 
-            DrawLine(x, height/2 - 2, i);
-            DrawLine(x, height/2 + 2, i);
+            DrawWaitingLine(x, height/2 - 2, i);
+            DrawWaitingLine(x, height/2 + 2, i);
 
             i--;
             Thread.Sleep(1000);
@@ -776,12 +781,11 @@ class Program
         Console.Clear();
     }
 
-    static void DrawLine(int x, int y, int i)
+    static void DrawWaitingLine(int x, int y, int i)
     {
         Console.SetCursorPosition(x, y);
         string equals = new string('=', i);
         string margin = new string(' ', 10 - i);
-        //              Margin | Equals | i | Equals | Wipe The Rest
         Console.Write($"{margin}{equals} {i} {equals}{margin}");
     }
 
@@ -793,7 +797,7 @@ class Program
         MessageDebut();
     }
 
-    static void Principale()
+    static void Debut()
     {
         // Note : Les jours spéciaux sont les horraires en gris foncer sur le pdf
 
@@ -802,7 +806,7 @@ class Program
         int trajet;     // Liaison de la reservation
         string nom;
         bool rep = true;
-        List<Reservation> tabres = new List<Reservation>();
+        List<Reservation> listeReservations = new List<Reservation>();
         // Dictionary<int, List<string>> dictLG = null;
         // Dictionary<int, List<string>> dictGL = null;
         Dictionary<int, List<List<string>>> dictLG = null;
@@ -812,7 +816,7 @@ class Program
 
         Menu();
 
-        nom = InputSimple("Pour quel nom réservez-vous ?", 50);
+        nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);
         Console.Write($"Réservation au nom de : {nom}");
 
@@ -824,27 +828,27 @@ class Program
             switch (trajet+1)
             {
                 case 1:
-                    if (dictLG == null) { dictLG = RempSpe(1); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictLG == null) { dictLG = ExtraireDonneesCSV(1); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Lorient -> Groix");
-                    tabres.Add(reserver34(nom, dictLG, trajet));
+                    listeReservations.Add(Reserver(nom, dictLG, trajet));
                     break;
 
                 case 2:
-                    if (dictGL == null) { dictGL = RempSpe(2); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictGL == null) { dictGL = ExtraireDonneesCSV(2); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Groix -> Lorient");
-                    tabres.Add(reserver34(nom, dictGL, trajet));
+                    listeReservations.Add(Reserver(nom, dictGL, trajet));
                     break;
 
                 case 3:
-                    if (dictQP == null) { dictQP = RempSpe(3); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictQP == null) { dictQP = ExtraireDonneesCSV(3); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Quiberon -> Le Palais");
-                    tabres.Add(reserver34(nom, dictQP, trajet));
+                    listeReservations.Add(Reserver(nom, dictQP, trajet));
                     break;
 
                 case 4:
-                    if (dictPQ == null) { dictPQ = RempSpe(4); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(4); }  // remplissage du dictionnaire des horraires Lorient --> Groix
                     Console.Write($"Trajet choisi : Le Palais -> Quiberon");
-                    tabres.Add(reserver34(nom, dictPQ, trajet));
+                    listeReservations.Add(Reserver(nom, dictPQ, trajet));
                     break;
             }
 
@@ -854,14 +858,14 @@ class Program
             rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
             nbRes++;
         }
-        genererJSONres(tabres);
+        genererJSONres(listeReservations);
     }
 
 
     static void Main()
     {
         InitialisationConsole();
-        Principale();
+        Debut();
         Console.Clear();
         Console.WriteLine("\nMerci de votre confiance. Nous espérons vous revoir bientôt.\n");
     }

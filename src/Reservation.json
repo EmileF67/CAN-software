@@ -3,9 +3,9 @@
     "reservation": {
       "nom": "Flatter",
       "idLiaison": 1,
-      "date": "2025-11-08",
-      "heure": "15:00",
-      "horodatage": "2026-01-05 00:50:32"
+      "date": "2025-11-10",
+      "heure": "12:30",
+      "horodatage": "2026-01-07 01:25:23"
     },
     "passagers": [
       {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
@@ -13,8 +13,7 @@
     ],
     "vehicules": [
       {"codeCategorie": "velelec", "quatite": 1},
-      {"codeCategorie": "cat4", "quatite": 1},
-      {"codeCategorie": "trot", "quatite": 1}
+      {"codeCategorie": "cartand", "quatite": 1}
     ]
   }
 ]
