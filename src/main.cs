@@ -14,16 +14,11 @@ using Engine.AskNum;
 // TODO
 //
 // < IMPORTANT >
-// Il faut ajouter une option pour automatiquement replir le retour si demandé.
-// Namespace DisplayTable pour afficher un tableau d'info : 
-//      on doit pouvoir moduler la taille, la séparation des éléments internes, le nombre de char par colonne.
+// Limiter jour retour > jour aller
+// Afficher véhicules choisis au fur et à mesure en fonction de la quantité
+// Proposer après un checkpoint une possibilité de modification des éléments entrés
 //
-// Informations saisies sur le reste de l'écran. (affichange lors de séléction. MultipleChoices -> Popup | Tab -> changer de focus)
-//
-// Faire en sorte que les inputs soient responsive, donc qu'ils se redimentionnent dynamiquement en fonction de la taille du terminal.
-// Faire en sorte qu'une taille minimale soit imposée pour le terminal.
-// Faire en sorte qu'on puisse voir les réponses du client lors d'une réservation.
-// Ajouter un moyen de revenir sur une réponse (Menu accessible avec une touche en particulier).
+// (Faire en sorte qu'une taille minimale soit imposée pour le terminal.)
 //
 // -------------------------------------------------------------------
 
@@ -211,7 +206,46 @@ class Program
         }
     }
 
+    // TODO : Faire en sorte que la date de retour soit bien après la date d'aller
+    static Reservation CreerRetour(Reservation aller, Dictionary<int, List<List<string>>> dictTrajetRetour)
+    {
+        // Attention /!\
+        // Copie partielle -> Les éléments qui ne sont pas des types par défaut (ceux qui nécéssite une instance) ne sont pas une copie.
+        // Par exemple : Une instance de liste sera la même dans <retour> et <aller>, mais un int sera une copié et indépendant.
+        // 
+        // Ici la liste de passagers et la liste de véhicules du retour seront la même instance que dans l'aller (mais pas une copie).
+        // Cela nous arrange pour une bonne raison : on a pas besoin de les modifier ces deux listes, 
+        // donc on garde la même instance de chacune d'entre elles.
+        Reservation retour = aller;
 
+        // Redemander la date, l'heure
+        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", 1, 30);
+        Console.SetCursorPosition(0, 2);
+        Console.Write($"Date de retour : {jour} / Novembre / 2025");
+
+        // Demande de l'heure pour le retour
+        int heure = DemanderHoraire(jour, dictTrajetRetour);
+        Console.SetCursorPosition(0, 3);
+        Console.Write($"Horraire de retour : {dictTrajetRetour[jour][heure][0]}");
+
+        // Formatage + obtention de l'heure de la réservation
+        List<string> info = FormatageHorraire(dictTrajetRetour, jour, heure);
+        Pair<string, string> datetime = getDate();
+
+        // Si inférieur à 10 on ajoute un 0 devant pour l'ergonomie
+        string date = $"{info[0]}";
+        if (int.Parse(info[0]) < 10) { date = $"0{date}"; }
+
+        // Calculer l'ID du trajet retour (si 1 alors 2 | si 2 alors 1 | si 3 alors 4 | si 4 alors 3)
+        //                          si impair         alors           sinon
+        int idTrajetRetour = (aller.id % 2 == 1) ? aller.id + 1 : aller.id - 1;
+
+        retour.id = idTrajetRetour;
+        retour.date = $"2025-11-{date}";
+        retour.heure = info[1];
+        retour.heureValid = $"{datetime.Second}{datetime.First}";
+        return retour;
+    }
 
     // ---------------------------------------------------------------
     // Déclarations de structures
@@ -317,12 +351,15 @@ class Program
             // ---- Début de la récolte d'information ----
             // TODO : délocaliser les demandes d'infos en plusieurs fonctions
 
+            // -- Passagers --
             nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
             Console.Clear();
 
             // Remplissage du tableau des passagers
             Console.SetCursorPosition(0, 0);
             Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
+            Console.SetCursorPosition(0, 1);
+            Console.Write($"{new string('-', 30)} {new string('-', 30)} {new string('-', 4)}");
             for (int i = 0; i < nbPassager; i++)
             {
                 name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
@@ -332,12 +369,19 @@ class Program
                 passager = new Passagers(name,pname,age);
                 passagers.Add(passager);
 
-                Console.SetCursorPosition(0, 1+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
                 Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
             }
 
-            // Animaux de compagnie
+            // -- Animaux de compagnie --
             bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
+            Console.Clear();
+
+            // Ajout des différents animaux de compagnie
+            Console.SetCursorPosition(0, 0);
+            Console.Write($"Nom{new string(' ', 27)} Prénom");
+            Console.SetCursorPosition(0, 1);
+            Console.Write($"{new string('-', 30)} {new string('-', 30)}");
             if (animauxdeCompagnie)
             {
                 int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
@@ -347,6 +391,9 @@ class Program
 
                     passager = new Passagers(name,pname,-1);
                     passagers.Add(passager);
+
+                    Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                    Console.Write($"{FormaterColonne(name, 30)} {pname}");
                 }
             }
             
@@ -745,20 +792,23 @@ class Program
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        string message = "Pour une meilleur expérience, veuillez mettre le terminal en plein écran.";
+        string[] message = {"Pour une meilleur expérience, veuillez mettre le terminal en plein écran.", "Touche <entrer> pour passer à la suite"};
 
-        int x1 = width/2 - message.Length/2 - 2;
+        int x1 = width/2 - message[0].Length/2 - 2;
         int y1 = height/2 - 3;
-        int x2 = width/2 + message.Length/2 + 3;
-        int y2 = height/2 + 3;
+        int x2 = width/2 + message[0].Length/2 + 3;
+        int y2 = height/2 + 4;
 
         Cadre cadre = new Cadre(x1, y1, x2, y2);
         cadre.Draw();
 
         Console.SetCursorPosition(x1 + 2, y1 + 3);
-        Console.Write(message);
+        Console.Write(message[0]);
+        Console.SetCursorPosition(x1 + 2, y1 + 4);
+        Console.Write($"{new string(' ', message[0].Length/2 - message[1].Length/2)}{message[1]}");
 
-        int i = 9;
+        // Temps d'attente avant de passer à la suite automatiquement
+        int i = 10;
 
         // Décompte de <i> secondes
         while (i > 0)
@@ -766,10 +816,23 @@ class Program
             int x = width/2 - 12;
 
             DrawWaitingLine(x, height/2 - 2, i);
-            DrawWaitingLine(x, height/2 + 2, i);
+            DrawWaitingLine(x, height/2 + 3, i);
 
+            // Attendre 1 seconde en vérifiant les touches chaque 100ms
+            for (int j = 0; j < 10; j++)
+            {
+                if (Console.KeyAvailable)
+                {
+                    var key = Console.ReadKey(true);
+                    if (key.Key == ConsoleKey.Enter)
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                }
+                Thread.Sleep(100);
+            }
             i--;
-            Thread.Sleep(1000);
         }
 
         Console.Clear();
@@ -779,7 +842,7 @@ class Program
     {
         Console.SetCursorPosition(x, y);
         string equals = new string('=', i);
-        string margin = new string(' ', 10 - i);
+        string margin = new string(' ', 11 - i);
         Console.Write($"{margin}{equals} {i} {equals}{margin}");
     }
 
@@ -787,8 +850,7 @@ class Program
     {
         Console.Clear();
         Console.CursorVisible = false;
-        // TODO : A REACTIVER AVANT DE LACHER LE TOUT
-        // MessageDebut();
+        MessageDebut();
     }
 
     static void Debut()
@@ -847,7 +909,35 @@ class Program
             }
 
             Console.Clear();
-            DemanderOuiNon("Voulez-vous qu'on vous complète une réservation pour le retour ?");
+            bool retour = DemanderOuiNon("Voulez-vous qu'on vous complète une réservation pour le retour ?");
+            if (retour)
+            {
+                // Accéder au dernier élément de la liste (la réservation à l'origine du retour)
+                Dictionary<int, List<List<string>>> dictTrajetRetour = null;
+                int idRetour = (trajet % 2 == 1) ? trajet + 1 : trajet - 1;
+                
+                switch (idRetour)
+                {
+                    case 2:
+                        if (dictGL == null) { dictGL = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictGL;
+                        break;
+                    case 1:
+                        if (dictLG == null) { dictLG = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictLG;
+                        break;
+                    case 4:
+                        if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictPQ;
+                        break;
+                    case 3:
+                        if (dictQP == null) { dictQP = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictQP;
+                        break;
+                }
+                
+                listeReservations.Add(CreerRetour(listeReservations[listeReservations.Count - 1], dictTrajetRetour));
+            }
             Console.Clear();
             rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
             nbRes++;

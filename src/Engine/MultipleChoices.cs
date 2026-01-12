@@ -213,7 +213,7 @@ namespace Engine.MultipleChoices
                 int col = selected / rows;
                 int row = selected % rows;
 
-                // NOTE: GetIndexInColumn inplémenté en temps que méthode séparée. (l.240)
+                // NOTE: GetIndexInColumn inplémenté en temps que méthode séparée. (l.260)
 
                 // --- Up arrow ---
                 if (keyInfo.Key == ConsoleKey.UpArrow)
