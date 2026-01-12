@@ -6,7 +6,7 @@ namespace Engine.Input
     {   
         // Utilisation de short car les coordonnées
         // ne seront pas de grandes valeures
-        private short x, y;
+        private int x, y;
         private int length;
 
         private string input_text;
@@ -16,7 +16,7 @@ namespace Engine.Input
 
 
         // Constructeur
-        public Input(short x_, short y_, int length_)
+        public Input(int x_, int y_, int length_)
         {
             x = x_;
             y = y_;
@@ -26,6 +26,7 @@ namespace Engine.Input
             cursor_pos = 0;
 
             entered = false;
+            Console.CursorVisible = true;
         }
 
 
@@ -92,6 +93,7 @@ namespace Engine.Input
             else if (keyInfo.Key == ConsoleKey.Enter)
             {
                 entered = true;
+                Console.CursorVisible = false;
             }
 
             // --- Left arrow ---

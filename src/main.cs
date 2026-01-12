@@ -1,58 +1,956 @@
 using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading;
+
 using Engine.Cadre;
 using Engine.Input;
-using System.Threading;
+using Engine.MultipleChoices;
+using Engine.AskNum;
+// using Extra.SendJson;
+
+// -------------------------------------------------------------------
+// TODO
+//
+// < IMPORTANT >
+// Limiter jour retour > jour aller
+// Afficher véhicules choisis au fur et à mesure en fonction de la quantité
+// Proposer après un checkpoint une possibilité de modification des éléments entrés
+//
+// (Faire en sorte qu'une taille minimale soit imposée pour le terminal.)
+//
+// -------------------------------------------------------------------
+
+
 
 class Program
 {
-    static void Main()
+    // ---------------------------------------------------------------
+    // Déclarations de fonctions utilitaires
+    // ---------------------------------------------------------------
+
+    // Permet de créer et de remplir un dictionnaire via un csv depuis le numéro du trajet passé en paramètre
+    // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
+    // 
+    // Le format du csv doit être le suivant :
+    //     - Une ligne = Un jour
+    //     - Premier élément d'une ligne = numéro du jour
+    //     - Chaque horraire regroupe 3 type d'info :
+    //           - L'horraire
+    //           - Le bateau qui s'occupe de cette horraire
+    //           - Un booléen qui représent la possibilité d'emmener un véhicule
+    //
+    // Voici un exemple de jour : 08:05;true ; 11:00;true ; 13:45;true ; 16:15;true ; 18:45;true
+    static Dictionary<int, List<List<string>>> ExtraireDonneesCSV(int trajet)
     {
-        Console.Clear();
+        // Déclaration
+        string ligne;
+        string[] temp;
+        int i = 1, j = 0;
+        Dictionary<int, List<List<string>>> dico = new Dictionary<int, List<List<string>>>();
 
-        // Création d'un cadre (x=5, y=5, largeur=15, hauteur=5)
-        Cadre c = new Cadre(5, 5, 20, 7);
-
-        // Création d'un input placé DANS le cadre
-        // (juste en dessous de la première ligne utilisable)
-        Input input = new Input(6, 6, 13);
-
-        Console.SetCursorPosition(0, 0);
-        Console.Write("Nombre de frames calculées puis affichées depuis le lancement du programme :");
-        int k = 0;
-
-        while (true)
+        if(File.Exists($"trajet{trajet}.csv"))
         {
-            // Afficher le cadre
-            c.Draw();
+            FileStream fs = new FileStream($"trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
+            StreamReader donnees_trajet = new StreamReader(fs);
+            while(!donnees_trajet.EndOfStream)
+            {
+                ligne = donnees_trajet.ReadLine();
+                temp = ligne.Split(';');
+                
+                if (!dico.ContainsKey(i))
+                {
+                    dico[i] = new List<List<string>>(); // Si dico[i] n'éxiste pas alors on créer la liste
+                }
 
-            // Afficher et incrémenter un nombre
-            Console.SetCursorPosition(0, 1);
-            Console.Write(k);
-            k++;
+                
+                while(j+2 <= temp.Length) // 2 -> 1 ça fait crash
+                {
+                    List<string> tempL = new List<string>(); // Liste temporaire pour y mettre les infos en dessous
+                    tempL.Add(temp[j]); // l'horraire
+                    tempL.Add(temp[j+1]); // peut-on mettre des vehicules
+                    dico[i].Add(tempL); // ajout de la liste au dico
+                    j+=2;
+                }
+                j = 0;
+                i++;
+            }
+        }
 
-            // --- Gestion de l'input ---
-            input.Draw();  // dessiner la zone d'édition
+        return dico;
+        
+    }
+
+    // Fonction qui renvoie une reservation qui prend en parametre le trajet et qui génére un dictionnaire via le json associé
+    static Reservation Reserver(string nom, Dictionary<int, List<List<string>>> dico, int trajet)
+    {
+        // Déclaration
+        List<string> info;
+        Pair<string, string> datetime;
+        string date;
+        int jour;
+        int heure;
+        bool verif;
+
+        // Demande du jour
+        jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
+        Console.SetCursorPosition(0, 2);
+        Console.Write($"Date de réservation : {jour} / Novembre / 2025");
+
+        // Demande de l'heure
+        heure = DemanderHoraire(jour, dico);
+        Console.SetCursorPosition(0, 3);
+        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");
+
+        // Formatage + obtention de l'heure de la réservation
+        info = FormatageHorraire(dico,jour,heure);
+        datetime = getDate();
+
+        // Si inférieur à 10 on ajoute un 0 devant pour l'ergonomie
+        date = $"{info[0]}";
+        if (int.Parse(info[0]) < 10) { date = $"0{date}"; }
+
+        verif = info[2] == "true";
+
+        Reservation reservation = new Reservation(nom, trajet, $"2025-11-{date}", info[1], $"{datetime.Second}{datetime.First}", verif);
+        return reservation;
+        
+    }
+
+    // Selectionne l'heure voulu dans un dictionnaire pour le trajet donné
+    static List<string> FormatageHorraire(Dictionary<int, List<List<string>>> dico, int jour, int heure)
+    {
+        // Declaration
+        List<string> info = new List<string>();
+        string heureRes;
+        string vehicules_autorises;
+        
+        List<List<string>> item = dico[jour];
+        heureRes = item[heure][0];
+        vehicules_autorises = item[heure][1];
+        
+        info.Add($"{jour}");
+        info.Add(heureRes);
+        info.Add(vehicules_autorises);
+        
+        return info;
+    }
+
+    // Permet d'obtenir la date de la réservation
+    static Pair<string, string> getDate()
+    {
+        string hour;
+        string date;
+        
+        long timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        DateTime dateT = DateTimeOffset.FromUnixTimeSeconds(timestamp).UtcDateTime;
+        string[] both = dateT.ToString().Split(' ');
+
+        date = both[0];
+        hour = both[1];
+
+        Pair<string, string> datetime = new Pair<string, string>(date, hour);
+        return datetime;
+    }
+
+    // Extraire les horaires en fonction du jour pour PQ
+    static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dict)
+    {
+        List<Pair<string, bool>> res = new List<Pair<string, bool>>();
+        List<List<string>> horraires_jour = dict[jour];
+        Pair<string, bool> temp;
+
+        for (int i = 0; i < horraires_jour.Count; i++)
+        {
+            temp = new Pair<string, bool>
+            (
+                horraires_jour[i][0],
+                horraires_jour[i][1]=="true"
+            );
+            res.Add(temp);
+        }
+
+        return res;
+    }
+
+    static void AfficherLogo(int x, int y)
+    {
+        string ligne;
+        if (File.Exists("Assets/can-logo"))
+        {
+            FileStream fs = new FileStream("Assets/can-logo", FileMode.Open, FileAccess.Read);
+            StreamReader logo = new StreamReader(fs);
+
+            int i = 0;
+            while (!logo.EndOfStream)
+            {
+                Console.SetCursorPosition(x, 0+i);
+                ligne = logo.ReadLine();
+                Console.Write($"{ligne}");
+                i++;
+            }
+        }
+    }
+
+    static string FormaterColonne(string texte, int largeur)
+    {
+        if (texte.Length > largeur)
+        {
+            // -3 pour laisser la place aux "..."
+            return texte.Substring(0, largeur - 3) + "...";
+        }
+        else
+        {
+            return texte + new string(' ', largeur - texte.Length);
+        }
+    }
+
+    // TODO : Faire en sorte que la date de retour soit bien après la date d'aller
+    static Reservation CreerRetour(Reservation aller, Dictionary<int, List<List<string>>> dictTrajetRetour)
+    {
+        // Attention /!\
+        // Copie partielle -> Les éléments qui ne sont pas des types par défaut (ceux qui nécéssite une instance) ne sont pas une copie.
+        // Par exemple : Une instance de liste sera la même dans <retour> et <aller>, mais un int sera une copié et indépendant.
+        // 
+        // Ici la liste de passagers et la liste de véhicules du retour seront la même instance que dans l'aller (mais pas une copie).
+        // Cela nous arrange pour une bonne raison : on a pas besoin de les modifier ces deux listes, 
+        // donc on garde la même instance de chacune d'entre elles.
+        Reservation retour = aller;
+
+        // Redemander la date, l'heure
+        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", 1, 30);
+        Console.SetCursorPosition(0, 2);
+        Console.Write($"Date de retour : {jour} / Novembre / 2025");
+
+        // Demande de l'heure pour le retour
+        int heure = DemanderHoraire(jour, dictTrajetRetour);
+        Console.SetCursorPosition(0, 3);
+        Console.Write($"Horraire de retour : {dictTrajetRetour[jour][heure][0]}");
+
+        // Formatage + obtention de l'heure de la réservation
+        List<string> info = FormatageHorraire(dictTrajetRetour, jour, heure);
+        Pair<string, string> datetime = getDate();
+
+        // Si inférieur à 10 on ajoute un 0 devant pour l'ergonomie
+        string date = $"{info[0]}";
+        if (int.Parse(info[0]) < 10) { date = $"0{date}"; }
+
+        // Calculer l'ID du trajet retour (si 1 alors 2 | si 2 alors 1 | si 3 alors 4 | si 4 alors 3)
+        //                          si impair         alors           sinon
+        int idTrajetRetour = (aller.id % 2 == 1) ? aller.id + 1 : aller.id - 1;
+
+        retour.id = idTrajetRetour;
+        retour.date = $"2025-11-{date}";
+        retour.heure = info[1];
+        retour.heureValid = $"{datetime.Second}{datetime.First}";
+        return retour;
+    }
+
+    // ---------------------------------------------------------------
+    // Déclarations de structures
+    // ---------------------------------------------------------------    
+
+
+    struct Pair<T1, T2>
+    {
+        // Pair permet de faire un couple de valeur comme (a,b) en python mais modifiable
+        // Equivalent à std::pair en c++
+        // permet de soit retoouruner la valeur (get)
+        // ou modifier la valeur (set)
+        public T1 First { get; set; }
+        public T2 Second { get; set; }
+
+        public Pair(T1 first, T2 second)
+        {
+            First = first;
+            Second = second;
+        }
+    }
+
+    struct Passagers
+    {
+        public string nom;
+        public string prenom;
+        public string code;
+
+        public Passagers(string nm, string pn, int age)
+        {
+            nom = nm;
+            prenom = pn;
             
-            // Replacer le curseur au bon endroit
-            input.PlaceCursor();
+            if (age >= 26)
+            {
+                code = "adu26p";
+            } 
+            else if (age <= 25 && age >= 18)
+            {
+                code = "je1825";
+            }
+            else if (age <= 17 && age >= 4)
+            {
+                code = "enf417";
+            }
+            else if (age <= 3 && age >= 0)
+            {
+                code = "bebe";
+            }
+            else if (age == -1)
+            {
+                code = "ancomp";
+            }
+            else { code = null; }       // Impossible mais on protège
+        }
+    }
 
-            // Lire une touche sans bloquer
+    // Inutile, à remplacer ??
+    // = un simple string
+    struct Vehicules
+    {
+        public string type;
+
+        public Vehicules(string tp)
+        {
+            type = tp;
+        }
+    }
+
+    struct Reservation
+    {
+        public string nom;
+        public int id;                  // Id de la ligne de bateau utilisée 
+        public string date;             // Jour choisi
+        public string heure;            // Heure choisie
+        public string heureValid;       // Permet la récupération de l'heure actuelle avec heureValid = DateTime.Now
+        public List<Passagers> passagers;
+        public List<Vehicules> vehicules;
+
+        // Constructeur
+        // ---------------------------------------------------------------
+        // Délocaliser les demandes d'infos pour remplir cette structure
+        // ---------------------------------------------------------------
+        public Reservation(string nm ,int ide ,string dt ,string he ,string hV, bool vehicules_autorises)
+        {
+            // Note : vehicules_autorises = véhicules autorisés
+
+            // Déclaration
+            string name = "", pname = "", typeVehi = "";
+            bool reponse;
+            int age = 0, choix = 0, qteVehi = 0, nbPassager = 0;
+            Passagers passager;
+            Vehicules vehiRes;
+
+            nom = nm;
+            id = ide;
+            date = dt;
+            heure = he;
+            heureValid = hV;
+            passagers = new List<Passagers>();
+            vehicules = new List<Vehicules>();
+
+            // ---- Début de la récolte d'information ----
+            // TODO : délocaliser les demandes d'infos en plusieurs fonctions
+
+            // -- Passagers --
+            nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
+            Console.Clear();
+
+            // Remplissage du tableau des passagers
+            Console.SetCursorPosition(0, 0);
+            Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
+            Console.SetCursorPosition(0, 1);
+            Console.Write($"{new string('-', 30)} {new string('-', 30)} {new string('-', 4)}");
+            for (int i = 0; i < nbPassager; i++)
+            {
+                name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
+                pname = DemanderTexte($"Prénom de la personne n°{i+1} ?", 50);
+                age = DemanderNombre($"Age de la personne n°{i+1} ?", "ans", 0, 130); // Sah y'a pas à être plus vieux que 130ans, c'est une dingz
+
+                passager = new Passagers(name,pname,age);
+                passagers.Add(passager);
+
+                Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
+            }
+
+            // -- Animaux de compagnie --
+            bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
+            Console.Clear();
+
+            // Ajout des différents animaux de compagnie
+            Console.SetCursorPosition(0, 0);
+            Console.Write($"Nom{new string(' ', 27)} Prénom");
+            Console.SetCursorPosition(0, 1);
+            Console.Write($"{new string('-', 30)} {new string('-', 30)}");
+            if (animauxdeCompagnie)
+            {
+                int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
+                for (int i = 0; i < nbAnimauxDeCompagnie; i++) {
+                    name = DemanderTexte($"Nom de l'animal de compagnie n°{i+1} ?", 50);
+                    pname = DemanderTexte($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
+
+                    passager = new Passagers(name,pname,-1);
+                    passagers.Add(passager);
+
+                    Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                    Console.Write($"{FormaterColonne(name, 30)} {pname}");
+                }
+            }
+            
+            // Si les véhicules sont autorisés
+            if (vehicules_autorises) {
+                reponse = DemanderOuiNon("Emmener un ou plusieurs véhicules ?");
+                
+                if (reponse)
+                {
+                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 20);
+
+                    for (int j = 0; j < qteVehi; j++)
+                    {
+                        choix = DemanderVehicule();
+
+                        switch(choix)
+                        {
+                            case 0:  typeVehi = "trot";     break;                                
+                            case 1:  typeVehi = "velo";     break;
+                            case 2:  typeVehi = "velelec";  break;
+                            case 3:  typeVehi = "cartand";  break;
+                            case 4:  typeVehi = "mobil";    break;
+                            case 5:  typeVehi = "moto";     break;
+                            case 6:  typeVehi = "cat1";     break;
+                            case 7:  typeVehi = "cat2";     break;
+                            case 8:  typeVehi = "cat3";     break;
+                            case 9:  typeVehi = "cat4";     break;
+                            case 10: typeVehi = "camp";     break;
+                        }
+
+                        vehiRes = new Vehicules(typeVehi);
+
+                        vehicules.Add(vehiRes);
+                    }
+                }
+            }       
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Partie Génération du fichier JSON
+    // ---------------------------------------------------------------
+
+
+    // Génère le JSON de la réservation 
+    static void genererJSONres(List<Reservation> listeReservations)
+    {
+        // Structure qui nous permet de
+        StringBuilder sb = new StringBuilder();
+        sb.Append("[");
+
+        for (int i = 0; i < listeReservations.Count; i++)
+        {
+            var r = listeReservations[i];
+            if (i > 0) sb.Append(",\n");
+
+            sb.Append("\n  {");
+            sb.Append("\n    \"reservation\": {");
+            sb.AppendFormat("\n      \"nom\": \"{0}\",", EscapeJson(r.nom));
+            sb.AppendFormat("\n      \"idLiaison\": {0},", r.id);
+            sb.AppendFormat("\n      \"date\": \"{0}\",", EscapeJson(r.date));
+            sb.AppendFormat("\n      \"heure\": \"{0}\",", EscapeJson(r.heure));
+            sb.AppendFormat("\n      \"horodatage\": \"{0}\"", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.Append("\n    },");
+
+            // Pour chaque passagers
+            sb.Append("\n    \"passagers\": [");
+            for (int p = 0; p < r.passagers.Count; p++)
+            {
+                var pg = r.passagers[p];
+                if (p > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
+            }
+            sb.Append("\n    ],");
+
+            sb.Append("\n    \"vehicules\": [");
+            // compter les véhicules par type
+            Dictionary<string,int> counts = new Dictionary<string,int>();
+            foreach (var v in r.vehicules)
+            {
+                if (counts.ContainsKey(v.type)) counts[v.type]++;
+                else counts[v.type] = 1;
+            }
+            int vi = 0;
+            foreach (var kv in counts)
+            {
+                if (vi > 0) sb.Append(",");
+                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
+                vi++;
+            }
+            sb.Append("\n    ]");
+
+            sb.Append("\n  }");
+        }
+
+        sb.Append("\n]");
+
+        File.WriteAllText("Reservation.json", sb.ToString());
+
+        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
+    }
+
+    // Fonction utilitaire réservée à genererJSONres()
+    static string EscapeJson(string s)
+    {
+        if (s == null) return "";
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
+    }
+
+    // ---------------------------------------------------------------
+    // Partie Fonction d'input d'information
+    // ---------------------------------------------------------------
+
+    static void Menu()
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        // {DEBUG}
+        // Console.Write($"w:{width}, h:{height}");
+
+        int x_logo = width/2 - 41;
+        int y_logo = 3;
+
+        AfficherLogo(x_logo, y_logo);
+
+        int x1_cadre = width / 2 - 25 - 10;
+        int y1_cadre = height - height / 3 + 5;
+        int x2_cadre = width / 2 + 25 + 10;
+        int y2_cadre = y1_cadre + 4;
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+
+        Console.SetCursorPosition(x1_cadre+10, y1_cadre + 2);
+        Console.Write("Appuyez sur <entrer> pour faire une réservation...");
+        cadre.Draw();
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    static string DemanderTexte(string text, int size)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
+
+
+        while (!input.IsEntered())
+        {
+            cadre.Draw();                           // On affiche le cadre
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write($"[ {text} ]");
+
+            input.Draw();                           // On affiche le texte actuel de l'input
+            input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);    // On récupère la touche appuyée si il y en a une.
+                input.HandleKey(key);               // On la passe à input qui va agir en fonction de la touche.
+            }
+
+            Thread.Sleep(5);
+        }
+        cadre.Clear();
+        return input.GetText();
+    }
+
+    static int DemanderTrajet()
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 9;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        string[] choices = {
+            "Lorient   -> Groix",
+            "Groix     -> Lorient",
+            "Quiberon  -> Le Palais",
+            "Le Palais -> Quiberon"
+        };
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 1, choices);
+
+
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.WriteLine("[ Pour quel trajet voulez-vous réserver ? ]");
+            
+            multiplechoices.Draw();
+
             if (Console.KeyAvailable)
             {
                 var key = Console.ReadKey(true);
-                input.HandleKey(key);
-
-                // Si ENTER → quitter la boucle
-                if (input.IsEntered())
-                    break;
-                    
+                multiplechoices.HandleKey(key);
             }
-            // Obligatoir pour un affichage correcte et en limitant le ressources utilisées. A
-            // ugmenter l'entier (en milisecondes) si besoin d'augmenter les performance.
-            Thread.Sleep(5);
+
+            Thread.Sleep(30);
+        }
+        cadre.Clear();
+        return multiplechoices.GetSelectedIndex();
+    }
+
+    static int DemanderNombre(string text, string subtext, int min, int max)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        AskNum asknum = new AskNum(x1_cadre+3, y1_cadre+2, min, max);
+
+        Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
+        Console.Write($" {subtext}");
+
+        while (!asknum.IsEntered())
+        {
+            cadre.Draw();
+            asknum.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.WriteLine($"[ {text} ]");
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                asknum.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        cadre.Clear();
+        return asknum.GetText();
+    }
+
+    static bool DemanderOuiNon(string text)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 6;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        string[] choices = {"Oui", "Non"};
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 2, choices);
+
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write($"[ {text} ]");
+
+            multiplechoices.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                multiplechoices.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        cadre.Clear();
+        return (multiplechoices.GetSelectedIndex() == 0);
+    }
+
+    static int DemanderVehicule()
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 9;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        string[] choices = {
+            "Trotinette électrique",
+            "Vélo ou remorque à vélo",
+            "Vélo électrique",
+            "Vélo cargo ou tandem",
+            "Deux roues <= 125cm3",
+            "Deux roues > 125cm3",
+            "Voiture moins de 4m",
+            "Voiture de 4m à 4m39",
+            "Voiture de 4m40 à 4m79",
+            "Voiture plus de 4m80",
+            "Camping car - Véhicule > 2m10 de haut"
+        };
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 3, choices);
+
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write($"[ Quel type de véhicule ]");
+
+            multiplechoices.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                multiplechoices.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        cadre.Clear();
+        return multiplechoices.GetSelectedIndex();   
+    }
+
+    static int DemanderHoraire(int jour, Dictionary<int, List<List<string>>> dico)
+    {
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        int x1_cadre = 1;
+        int y1_cadre = height - 8;
+        int x2_cadre = width - 1;
+        int y2_cadre = height - 2;
+
+        List<Pair<string, bool>> horraires = ExtractHoraires(jour, dico);
+        string[] choices = new string[horraires.Count];
+        string temp_text;
+
+        for (int i = 0; i < horraires.Count; i++)
+        {
+            if (horraires[i].Second) { temp_text = "Oui"; } 
+            else { temp_text = "Non"; }
+            choices[i] = $"{horraires[i].First}     {temp_text}{new string(' ', 30)}";
+        }
+
+        y1_cadre -= horraires.Count-1;
+
+        Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
+        MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
+        Console.Write("Horraire  Possibilité d'emmener un véhicule");
+        
+        while (!multiplechoices.IsEntered())
+        {
+            cadre.Draw();
+
+            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
+
+            multiplechoices.Draw();
+
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                multiplechoices.HandleKey(key);
+            }
+
+            Thread.Sleep(30);
+        }
+        cadre.Clear();
+        return multiplechoices.GetSelectedIndex();
+    }
+
+    // ---------------------------------------------------------------
+    // Partie principale du programme
+    // ---------------------------------------------------------------
+
+    // Affiche un petit menu pendant <i> secondes pour proposer une expérience optimale.
+    static void MessageDebut()
+    {
+        Console.Clear();
+
+        int width = Console.WindowWidth;
+        int height = Console.WindowHeight;
+
+        string[] message = {"Pour une meilleur expérience, veuillez mettre le terminal en plein écran.", "Touche <entrer> pour passer à la suite"};
+
+        int x1 = width/2 - message[0].Length/2 - 2;
+        int y1 = height/2 - 3;
+        int x2 = width/2 + message[0].Length/2 + 3;
+        int y2 = height/2 + 4;
+
+        Cadre cadre = new Cadre(x1, y1, x2, y2);
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1 + 2, y1 + 3);
+        Console.Write(message[0]);
+        Console.SetCursorPosition(x1 + 2, y1 + 4);
+        Console.Write($"{new string(' ', message[0].Length/2 - message[1].Length/2)}{message[1]}");
+
+        // Temps d'attente avant de passer à la suite automatiquement
+        int i = 10;
+
+        // Décompte de <i> secondes
+        while (i > 0)
+        {
+            int x = width/2 - 12;
+
+            DrawWaitingLine(x, height/2 - 2, i);
+            DrawWaitingLine(x, height/2 + 3, i);
+
+            // Attendre 1 seconde en vérifiant les touches chaque 100ms
+            for (int j = 0; j < 10; j++)
+            {
+                if (Console.KeyAvailable)
+                {
+                    var key = Console.ReadKey(true);
+                    if (key.Key == ConsoleKey.Enter)
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                }
+                Thread.Sleep(100);
+            }
+            i--;
         }
 
         Console.Clear();
-        Console.WriteLine("Vous avez entré : " + input.GetText());
+    }
+
+    static void DrawWaitingLine(int x, int y, int i)
+    {
+        Console.SetCursorPosition(x, y);
+        string equals = new string('=', i);
+        string margin = new string(' ', 11 - i);
+        Console.Write($"{margin}{equals} {i} {equals}{margin}");
+    }
+
+    static void InitialisationConsole()
+    {
+        Console.Clear();
+        Console.CursorVisible = false;
+        MessageDebut();
+    }
+
+    static void Debut()
+    {
+        // Note : Les jours spéciaux sont les horraires en gris foncer sur le pdf
+
+        // Déclaration
+        int nbRes = 0;
+        int trajet;     // Liaison de la reservation
+        string nom;
+        bool rep = true;
+        List<Reservation> listeReservations = new List<Reservation>();
+        // Dictionary<int, List<string>> dictLG = null;
+        // Dictionary<int, List<string>> dictGL = null;
+        Dictionary<int, List<List<string>>> dictLG = null;
+        Dictionary<int, List<List<string>>> dictGL = null;
+        Dictionary<int, List<List<string>>> dictQP = null;
+        Dictionary<int, List<List<string>>> dictPQ = null;
+
+        Menu();
+
+        nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
+        Console.SetCursorPosition(0, 0);
+        Console.Write($"Réservation au nom de : {nom}");
+
+        while (rep)
+        {
+            // Selection du trajet
+            trajet = DemanderTrajet()+1;
+            Console.SetCursorPosition(0, 1);
+            switch (trajet)
+            {
+                case 1:
+                    if (dictLG == null) { dictLG = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    Console.Write($"Trajet choisi : Lorient -> Groix");
+                    listeReservations.Add(Reserver(nom, dictLG, trajet));
+                    break;
+
+                case 2:
+                    if (dictGL == null) { dictGL = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    Console.Write($"Trajet choisi : Groix -> Lorient");
+                    listeReservations.Add(Reserver(nom, dictGL, trajet));
+                    break;
+
+                case 3:
+                    if (dictQP == null) { dictQP = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    Console.Write($"Trajet choisi : Quiberon -> Le Palais");
+                    listeReservations.Add(Reserver(nom, dictQP, trajet));
+                    break;
+
+                case 4:
+                    if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(trajet); }  // remplissage du dictionnaire des horraires Lorient --> Groix
+                    Console.Write($"Trajet choisi : Le Palais -> Quiberon");
+                    listeReservations.Add(Reserver(nom, dictPQ, trajet));
+                    break;
+            }
+
+            Console.Clear();
+            bool retour = DemanderOuiNon("Voulez-vous qu'on vous complète une réservation pour le retour ?");
+            if (retour)
+            {
+                // Accéder au dernier élément de la liste (la réservation à l'origine du retour)
+                Dictionary<int, List<List<string>>> dictTrajetRetour = null;
+                int idRetour = (trajet % 2 == 1) ? trajet + 1 : trajet - 1;
+                
+                switch (idRetour)
+                {
+                    case 2:
+                        if (dictGL == null) { dictGL = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictGL;
+                        break;
+                    case 1:
+                        if (dictLG == null) { dictLG = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictLG;
+                        break;
+                    case 4:
+                        if (dictPQ == null) { dictPQ = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictPQ;
+                        break;
+                    case 3:
+                        if (dictQP == null) { dictQP = ExtraireDonneesCSV(idRetour); }
+                        dictTrajetRetour = dictQP;
+                        break;
+                }
+                
+                listeReservations.Add(CreerRetour(listeReservations[listeReservations.Count - 1], dictTrajetRetour));
+            }
+            Console.Clear();
+            rep = DemanderOuiNon("Voulez-vous faire une autre réservation");
+            nbRes++;
+        }
+        genererJSONres(listeReservations);
+    }
+
+
+    static void Main()
+    {
+        InitialisationConsole();
+        Debut();
+        Console.Clear();
+        Console.WriteLine("\nMerci de votre confiance. Nous espérons vous revoir bientôt.\n");
     }
 }
