@@ -1,4 +1,7 @@
 @echo off
 chcp 65001
-mono Bin\main.exe
+setlocal EnableExtensions DisableDelayedExpansion
 
+:main
+mono Bin\main.exe
+exit /b
