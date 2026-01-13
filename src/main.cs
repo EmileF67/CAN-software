@@ -848,6 +848,7 @@ class Program
 
     static void InitialisationConsole()
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.Clear();
         Console.CursorVisible = false;
         MessageDebut();
