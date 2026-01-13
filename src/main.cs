@@ -8,7 +8,7 @@ using Engine.Cadre;
 using Engine.Input;
 using Engine.MultipleChoices;
 using Engine.AskNum;
-// using Extra.SendJson;
+using Extra.SendJson;
 
 // -------------------------------------------------------------------
 // TODO
@@ -50,9 +50,9 @@ class Program
         int i = 1, j = 0;
         Dictionary<int, List<List<string>>> dico = new Dictionary<int, List<List<string>>>();
 
-        if(File.Exists($"trajet{trajet}.csv"))
+        if(File.Exists($"Data/trajet{trajet}.csv"))
         {
-            FileStream fs = new FileStream($"trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
+            FileStream fs = new FileStream($"Data/trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
             StreamReader donnees_trajet = new StreamReader(fs);
             while(!donnees_trajet.EndOfStream)
             {
@@ -285,7 +285,7 @@ class Program
             } 
             else if (age <= 25 && age >= 18)
             {
-                code = "je1825";
+                code = "jeu1825";
             }
             else if (age <= 17 && age >= 4)
             {
@@ -465,7 +465,7 @@ class Program
             {
                 var pg = r.passagers[p];
                 if (p > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
+                sb.AppendFormat("\n      {{\n        \"nom\": \"{0}\",\n        \"prenom\": \"{1}\",\n        \"codeCategorie\": \"{2}\"\n      }}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
             }
             sb.Append("\n    ],");
 
@@ -481,7 +481,7 @@ class Program
             foreach (var kv in counts)
             {
                 if (vi > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
+                sb.AppendFormat("\n      {{\n        \"codeCategorie\": \"{0}\",\n        \"quantite\": {1}\n      }}", EscapeJson(kv.Key), kv.Value);
                 vi++;
             }
             sb.Append("\n    ]");
@@ -848,6 +848,8 @@ class Program
 
     static void InitialisationConsole()
     {
+        // Windows utilise le cp850 dans son terminal (Code Page 850) or j'utilise des caractères unicodes, donc utf-8.
+        // Je force donc le rendu en utf-8
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.Clear();
         Console.CursorVisible = false;
@@ -856,22 +858,18 @@ class Program
 
     static void Debut()
     {
-        // Note : Les jours spéciaux sont les horraires en gris foncer sur le pdf
-
         // Déclaration
         int nbRes = 0;
-        int trajet;     // Liaison de la reservation
+        int trajet;     // Liaison de la reservation (1 / 2 / 3 / 4)
         string nom;
         bool rep = true;
         List<Reservation> listeReservations = new List<Reservation>();
-        // Dictionary<int, List<string>> dictLG = null;
-        // Dictionary<int, List<string>> dictGL = null;
         Dictionary<int, List<List<string>>> dictLG = null;
         Dictionary<int, List<List<string>>> dictGL = null;
         Dictionary<int, List<List<string>>> dictQP = null;
         Dictionary<int, List<List<string>>> dictPQ = null;
 
-        Menu();
+        Menu(); // Logo + <entrer> pour passer à la suite | TODO replacer le Console.ReadLine par autre chose
 
         nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);

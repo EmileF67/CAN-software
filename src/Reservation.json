@@ -1,17 +1,75 @@
 [
   {
     "reservation": {
-      "nom": "Herlin",
-      "idLiaison": 1,
-      "date": "2025-11-01",
-      "heure": "09:45",
-      "horodatage": "2026-01-13 14:32:49"
+      "nom": "Flatter",
+      "idLiaison": 3,
+      "date": "2025-11-20",
+      "heure": "17:15",
+      "horodatage": "2026-01-13 18:53:21"
     },
     "passagers": [
-      {"nom": "Herlin", "prenom": "Yanis", "codeCategorie": "je1825"}
+      {
+        "nom": "Flatter",
+        "prenom": "Emile",
+        "codeCategorie": "je1825"
+      },
+      {
+        "nom": "Herlin",
+        "prenom": "Yanis",
+        "codeCategorie": "je1825"
+      },
+      {
+        "nom": "Metz",
+        "prenom": "Baptiste",
+        "codeCategorie": "je1825"
+      }
     ],
     "vehicules": [
-      {"codeCategorie": "velo", "quatite": 1}
+      {
+        "codeCategorie": "velo",
+        "quantite": 2
+      },
+      {
+        "codeCategorie": "cat3",
+        "quantite": 1
+      }
+    ]
+  },
+
+  {
+    "reservation": {
+      "nom": "Flatter",
+      "idLiaison": 4,
+      "date": "2025-11-25",
+      "heure": "15:45",
+      "horodatage": "2026-01-13 18:53:21"
+    },
+    "passagers": [
+      {
+        "nom": "Flatter",
+        "prenom": "Emile",
+        "codeCategorie": "je1825"
+      },
+      {
+        "nom": "Herlin",
+        "prenom": "Yanis",
+        "codeCategorie": "je1825"
+      },
+      {
+        "nom": "Metz",
+        "prenom": "Baptiste",
+        "codeCategorie": "je1825"
+      }
+    ],
+    "vehicules": [
+      {
+        "codeCategorie": "velo",
+        "quantite": 2
+      },
+      {
+        "codeCategorie": "cat3",
+        "quantite": 1
+      }
     ]
   }
 ]
