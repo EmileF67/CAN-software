@@ -64,7 +64,7 @@ namespace Extra.SendJson
 
                 Console.WriteLine("Réponse du serveur reçue.");
 
-                // Extraction du nombre
+                // Extraction du/des nombre(s)
                 Match match = Regex.Match(html, @"Identifiants de la réservation\s*:\s*(\d+)");
 
                 if (match.Success)

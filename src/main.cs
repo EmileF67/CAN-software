@@ -3,6 +3,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
+using System.Diagnostics;
 
 using Engine.Cadre;
 using Engine.Input;
@@ -492,8 +493,6 @@ class Program
         sb.Append("\n]");
 
         File.WriteAllText("Reservation.json", sb.ToString());
-
-        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
     }
 
     // Fonction utilitaire réservée à genererJSONres()
@@ -546,16 +545,24 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
 
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"[ {text} ]");
+
+        input.Draw();
+
+        string old = "";
         while (!input.IsEntered())
         {
-            cadre.Draw();                           // On affiche le cadre
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ {text} ]");
-
-            input.Draw();                           // On affiche le texte actuel de l'input
-            input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
+            // On affiche le texte actuel de l'input que si il a changé
+            if (old != input.GetText()) {
+                Console.CursorVisible = false;
+                input.Draw();
+                Console.CursorVisible = true;
+            }
+            old = input.GetText();
+            // input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
             if (Console.KeyAvailable)
             {
                 var key = Console.ReadKey(true);    // On récupère la touche appuyée si il y en a une.
@@ -850,10 +857,56 @@ class Program
     {
         // Windows utilise le cp850 dans son terminal (Code Page 850) or j'utilise des caractères unicodes, donc utf-8.
         // Je force donc le rendu en utf-8
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        SetUtf8Console();
         Console.Clear();
         Console.CursorVisible = false;
         MessageDebut();
+    }
+
+    static void SetUtf8Console()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding  = Encoding.UTF8;
+
+        bool isWindows = IsWindows();
+
+        if (isWindows)
+        {
+            RunCommand("chcp 65001", isWindows);
+        }
+        else
+        {
+            // Unix / Linux / macOS
+            RunCommand("export LANG=en_US.UTF-8", isWindows);
+            RunCommand("export LC_ALL=en_US.UTF-8", isWindows);
+        }
+    }
+
+    static bool IsWindows()
+    {
+        PlatformID pid = Environment.OSVersion.Platform;
+
+        return pid == PlatformID.Win32NT
+            || pid == PlatformID.Win32Windows
+            || pid == PlatformID.Win32S
+            || pid == PlatformID.WinCE;
+    }
+
+    static void RunCommand(string command, bool isWindows)
+    {
+        ProcessStartInfo psi = new ProcessStartInfo();
+        psi.FileName = isWindows ? "cmd.exe" : "/bin/bash";
+        psi.Arguments = isWindows
+            ? "/C " + command
+            : "-c \"" + command + "\"";
+
+        psi.UseShellExecute = false;
+        psi.CreateNoWindow = true;
+
+        using (Process process = Process.Start(psi))
+        {
+            process.WaitForExit();
+        }
     }
 
     static void Debut()
@@ -942,6 +995,17 @@ class Program
             nbRes++;
         }
         genererJSONres(listeReservations);
+
+        string id = "";
+        bool envoyer = DemanderOuiNon("Voulez-vous qu'on envoie directement le fichier comportant la réservation pour vous ?");
+        if (envoyer)
+        {
+            SendJson sender = new SendJson("Reservation.json");
+            id = sender.Run();
+        }
+        Console.Clear();
+        Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
+        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
     }
 
 
@@ -949,7 +1013,6 @@ class Program
     {
         InitialisationConsole();
         Debut();
-        Console.Clear();
-        Console.WriteLine("\nMerci de votre confiance. Nous espérons vous revoir bientôt.\n");
+        Console.WriteLine("\nNous espérons vous revoir bientôt.\n-CAN\n\n");
     }
 }
