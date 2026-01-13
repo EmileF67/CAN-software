@@ -5,7 +5,7 @@
 ## Compiler :
 
 ```bash
-mcs main.cs Engine/*.cs -out:main.exe
+mcs main.cs Engine/* Extra/* -r:System.Net.Http.dll -out:Bin/main.exe
 ```
 
 ## Executer
