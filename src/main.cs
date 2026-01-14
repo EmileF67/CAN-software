@@ -18,17 +18,7 @@ using Engine.MultipleChoices;
 using Engine.AskNum;
 using Extra.SendJson;
 
-// -------------------------------------------------------------------
-// TODO
-//
-// < IMPORTANT >
-// Limiter jour retour > jour aller
 // Afficher véhicules choisis au fur et à mesure en fonction de la quantité
-// Proposer après un checkpoint une possibilité de modification des éléments entrés
-//
-// (Faire en sorte qu'une taille minimale soit imposée pour le terminal.)
-//
-// -------------------------------------------------------------------
 
 
 class Program
@@ -249,7 +239,7 @@ class Program
         retour.id = idTrajetRetour;
         retour.date = $"2025-11-{date}";
         retour.heure = info[1];
-        retour.heureValid = $"{datetime.Second}{datetime.First}";
+        retour.horodatage = $"{datetime.Second}{datetime.First}";
         return retour;
     }
 
@@ -274,170 +264,169 @@ class Program
         }
     }
 
-    struct Passagers
+    struct Passager
     {
         public string nom;
         public string prenom;
         public string code;
 
-        public Passagers(string nm, string pn, int age)
+        public Passager(string nm, string pn, int age)
         {
             nom = nm;
             prenom = pn;
             
-            if (age >= 26)
-            {
-                code = "adu26p";
-            } 
-            else if (age <= 25 && age >= 18)
-            {
-                code = "jeu1825";
-            }
-            else if (age <= 17 && age >= 4)
-            {
-                code = "enf417";
-            }
-            else if (age <= 3 && age >= 0)
-            {
-                code = "bebe";
-            }
-            else if (age == -1)
-            {
-                code = "ancomp";
-            }
-            else { code = null; }       // Impossible mais on protège
+                 if (age >= 26)                 { code = "adu26p"; } 
+            else if (age <= 25 && age >= 18)    { code = "jeu1825"; }
+            else if (age <= 17 && age >= 4)     { code = "enf417"; }
+            else if (age <= 3 && age >= 0)      { code = "bebe"; }
+            else if (age == -1)                 { code = "ancomp"; }
+            else                                { code = null; }       // Impossible mais on protège
         }
     }
 
-    // Inutile, à remplacer ??
-    // = un simple string
-    struct Vehicules
+    struct Vehicule
     {
         public string type;
 
-        public Vehicules(string tp)
+        public Vehicule()
         {
-            type = tp;
+            choix = DemanderVehicule();
+
+            // Le numéro en fonction de l'ordre dans lequel chaque type à été ajouté dans choices dans la fonction DemanderVehicule.
+            switch(choix)
+            {
+                case 0:  type = "trot";     break;
+                case 1:  type = "velo";     break;
+                case 2:  type = "velelec";  break;
+                case 3:  type = "cartand";  break;
+                case 4:  type = "mobil";    break;
+                case 5:  type = "moto";     break;
+                case 6:  type = "cat1";     break;
+                case 7:  type = "cat2";     break;
+                case 8:  type = "cat3";     break;
+                case 9:  type = "cat4";     break;
+                case 10: type = "camp";     break;
+            }
         }
     }
 
     struct Reservation
     {
         public string nom;
-        public int id;                  // Id de la ligne de bateau utilisée 
-        public string date;             // Jour choisi
-        public string heure;            // Heure choisie
-        public string heureValid;       // Permet la récupération de l'heure actuelle avec heureValid = DateTime.Now
-        public List<Passagers> passagers;
-        public List<Vehicules> vehicules;
+        public int id;                    // Id de la ligne de bateau utilisée 
+        public string date;               // Jour choisi
+        public string heure;              // Heure choisie
+        public string horodatage;         // Permet le stockage de l'heure actuelle
+        public List<Passager> passagers;  // Liste contenant tous les passagers (animaux de compagnie inclus)
+        public List<Vehicule> vehicules;  // Liste contenant tous les véhicules
 
         // Constructeur
-        // ---------------------------------------------------------------
-        // Délocaliser les demandes d'infos pour remplir cette structure
-        // ---------------------------------------------------------------
         public Reservation(string nm ,int ide ,string dt ,string he ,string hV, bool vehicules_autorises)
         {
-            // Note : vehicules_autorises = véhicules autorisés
-
             // Déclaration
             string name = "", pname = "", typeVehi = "";
-            bool reponse;
             int age = 0, choix = 0, qteVehi = 0, nbPassager = 0;
-            Passagers passager;
-            Vehicules vehiRes;
+            Passager passager;
+            Vehicule vehiRes;
 
             nom = nm;
             id = ide;
             date = dt;
             heure = he;
-            heureValid = hV;
-            passagers = new List<Passagers>();
-            vehicules = new List<Vehicules>();
+            horodatage = hV;
+            passagers = new List<Passager>();
+            vehicules = new List<Vehicule>();
 
             // ---- Début de la récolte d'information ----
-            // TODO : délocaliser les demandes d'infos en plusieurs fonctions
+            // Passager
+            RemplirPassager(passagers);
 
-            // -- Passagers --
-            nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
-            Console.Clear();
+            // Animaux de compagnie
+            RemplirAnimaux(passagers);
 
-            // Remplissage du tableau des passagers
-            Console.SetCursorPosition(0, 0);
-            Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
-            Console.SetCursorPosition(0, 1);
-            Console.Write($"{new string('-', 30)} {new string('-', 30)} {new string('-', 4)}");
-            for (int i = 0; i < nbPassager; i++)
-            {
-                name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
-                pname = DemanderTexte($"Prénom de la personne n°{i+1} ?", 50);
-                age = DemanderNombre($"Age de la personne n°{i+1} ?", "ans", 0, 130); // Sah y'a pas à être plus vieux que 130ans, c'est une dingz
+            // Véhicules
+            if (vehicules_autorises) {
+                RemplirVehicules(vehicules);
+            }       
+        }
+    }
 
-                passager = new Passagers(name,pname,age);
-                passagers.Add(passager);
+    // ---------------------------------------------------------------   
+    // Partie procédures utilitaires pour récolter des informations supplémentaires lors d'une réservation.
+    // ---------------------------------------------------------------   
 
-                Console.SetCursorPosition(0, 2+i);            // +2 car on affiche les noms des colonnes au dessus
-                Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
-            }
+    // Cette procédure permet de demander le nombre de passagers souhaités puis de demander les informations nécessaires pour chacun de ces passagers
+    // Utilisation de void car on passe une liste en argument, qui est passé automatiquement en référence, donc rien à retourner
+    static void RemplirPassager(List<Passager> passagers)
+    {
+        // Indication du nom des colonnes
+        Console.SetCursorPosition(0, 0);
+        Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
+        Console.SetCursorPosition(0, 1);
+        Console.Write($"{new string('-', 30)} {new string('-', 30)} {new string('-', 4)}");
 
-            // -- Animaux de compagnie --
-            bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
-            Console.Clear();
+        // Remplissage du tableau des passagers
+        nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
+        Console.Clear();
+        for (int i = 0; i < nbPassager; i++)
+        {
+            name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
+            pname = DemanderTexte($"Prénom de la personne n°{i+1} ?", 50);
+            age = DemanderNombre($"Age de la personne n°{i+1} ?", "ans", 0, 130); // Sah y'a pas à être plus vieux que 130ans, c'est une dingz
 
-            // Ajout des différents animaux de compagnie
+            passager = new Passager(name,pname,age);
+            passagers.Add(passager);
+
+            Console.SetCursorPosition(0, 2+i);            // +2 car on affiche les noms des colonnes au dessus
+            Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
+        }
+    }
+
+    // Cette procédure permet de demander si l'on veut emmener des animaux de compagnie, puis le nombre qu'on veut emporter,
+    // et enfin récolter les informations pour chacun d'entre eux
+    static void RemplirAnimaux(List<Passager> passagers)
+    {
+        bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
+        Console.Clear();
+
+        // Ajout des différents animaux de compagnie
+        if (animauxdeCompagnie)
+        {
+            // Indication du nom des colonnes
             Console.SetCursorPosition(0, 0);
             Console.Write($"Nom{new string(' ', 27)} Prénom");
             Console.SetCursorPosition(0, 1);
             Console.Write($"{new string('-', 30)} {new string('-', 30)}");
-            if (animauxdeCompagnie)
-            {
-                int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
-                for (int i = 0; i < nbAnimauxDeCompagnie; i++) {
-                    name = DemanderTexte($"Nom de l'animal de compagnie n°{i+1} ?", 50);
-                    pname = DemanderTexte($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
 
-                    passager = new Passagers(name,pname,-1);
-                    passagers.Add(passager);
+            // Remplissage du tableau des passagers avec le nombre d'animaux entré
+            int nbAnimauxDeCompagnie = DemanderNombre("Nombre d'animaux de compagnie souhaités", "animaux de compagnie", 1, 99);
+            for (int i = 0; i < nbAnimauxDeCompagnie; i++) {
+                name = DemanderTexte($"Nom de l'animal de compagnie n°{i+1} ?", 50);
+                pname = DemanderTexte($"Prénom de l'animal de compagnie n°{i+1} ?", 50);
 
-                    Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
-                    Console.Write($"{FormaterColonne(name, 30)} {pname}");
-                }
+                passager = new Passager(name, pname, -1);
+                passagers.Add(passager);
+
+                Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.Write($"{FormaterColonne(name, 30)} {pname}");
             }
-            
-            // Si les véhicules sont autorisés
-            if (vehicules_autorises) {
-                reponse = DemanderOuiNon("Emmener un ou plusieurs véhicules ?");
-                
-                if (reponse)
-                {
-                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
+        }
+    }
 
-                    for (int j = 0; j < qteVehi; j++)
-                    {
-                        choix = DemanderVehicule();
+    // Cette procédure permet de demander si l'on veut emmener des véhicules, puis le nombre de véhicules,
+    // et enfin récolter le type de véhicule pour chaque véhicule à travers l'exécution du constructeur de la structure Vehicule
+    static void RemplirVehicules(List<Vehicule> vehicules)
+    {
+        bool reponse = DemanderOuiNon("Emmener un ou plusieurs véhicules ?");
+        if (reponse)
+        {
+            qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
 
-                        switch(choix)
-                        {
-                            case 0:  typeVehi = "trot";     break;                                
-                            case 1:  typeVehi = "velo";     break;
-                            case 2:  typeVehi = "velelec";  break;
-                            case 3:  typeVehi = "cartand";  break;
-                            case 4:  typeVehi = "mobil";    break;
-                            case 5:  typeVehi = "moto";     break;
-                            case 6:  typeVehi = "cat1";     break;
-                            case 7:  typeVehi = "cat2";     break;
-                            case 8:  typeVehi = "cat3";     break;
-                            case 9:  typeVehi = "cat4";     break;
-                            case 10: typeVehi = "camp";     break;
-                        }
-
-
-                        // Passer le nombre au lieu du type, puis calculer le type.
-                        vehiRes = new Vehicules(typeVehi);
-
-                        vehicules.Add(vehiRes);
-                    }
-                }
-            }       
+            for (int j = 0; j < qteVehi; j++)
+            {
+                vehiRes = new Vehicule();   // Va demander automatiquement le type de véhicule
+                vehicules.Add(vehiRes);
+            }
         }
     }
 
@@ -535,7 +524,17 @@ class Program
         Console.SetCursorPosition(x1_cadre+10, y1_cadre + 2);
         Console.Write("Appuyez sur <Entrée> pour faire une réservation...");
         cadre.Draw();
-        Console.ReadLine();
+
+        Input input = new Input(0, 0, 0); // Coordonnées x:0, y:0 et d'une longueur de 0, donc on ne peut pas écrire dedans, on peut juste entrer
+        while (!input.IsEntered())
+        {
+            if (Console.KeyAvailable)
+            {
+                var key = Console.ReadKey(true);
+                input.HandleKey(key);
+            }
+        }
+
         Console.Clear();
     }
 
@@ -971,7 +970,7 @@ class Program
         Dictionary<int, List<List<string>>> dictQP = null;
         Dictionary<int, List<List<string>>> dictPQ = null;
 
-        Menu(); // Logo + <Entrée> pour passer à la suite | TODO : remplacer le Console.ReadLine par autre chose
+        Menu(); // Logo + <Entrée> pour passer à la suite
 
         nom = DemanderTexte("Sous quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);
