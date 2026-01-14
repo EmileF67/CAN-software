@@ -967,10 +967,10 @@ class Program
         {
             SendJson sender = new SendJson("Reservation.json");
             id = sender.Run();
+            Console.Clear();
             Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
             Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
         }
-        Console.Clear();
     }
 
 
@@ -979,5 +979,7 @@ class Program
         InitialisationConsole();
         Debut();
         Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");
+        // On rend le curseur
+        Console.CursorVisible = true;
     }
 }
