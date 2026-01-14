@@ -3,9 +3,9 @@
     "reservation": {
       "nom": "Flatter",
       "idLiaison": 3,
-      "date": "2025-11-04",
-      "heure": "10:30",
-      "horodatage": "2026-01-14 21:00:02"
+      "date": "2025-11-16",
+      "heure": "16:15",
+      "horodatage": "2026-01-14 23:28:40"
     },
     "passagers": [
       {
@@ -17,15 +17,34 @@
         "nom": "Metz",
         "prenom": "Baptiste",
         "codeCategorie": "jeu1825"
+      },
+      {
+        "nom": "Herlin",
+        "prenom": "Yanis",
+        "codeCategorie": "jeu1825"
+      },
+      {
+        "nom": "Flatter",
+        "prenom": "Ricci",
+        "codeCategorie": "ancomp"
+      },
+      {
+        "nom": "Flatter",
+        "prenom": "Nina",
+        "codeCategorie": "ancomp"
       }
     ],
     "vehicules": [
       {
         "codeCategorie": "velo",
-        "quantite": 2
+        "quantite": 3
       },
       {
         "codeCategorie": "cat3",
+        "quantite": 1
+      },
+      {
+        "codeCategorie": "cat4",
         "quantite": 1
       }
     ]
@@ -35,9 +54,9 @@
     "reservation": {
       "nom": "Flatter",
       "idLiaison": 4,
-      "date": "2025-11-16",
-      "heure": "15:45",
-      "horodatage": "2026-01-14 21:00:02"
+      "date": "2025-11-21",
+      "heure": "12:45",
+      "horodatage": "2026-01-14 23:28:40"
     },
     "passagers": [
       {
@@ -49,15 +68,34 @@
         "nom": "Metz",
         "prenom": "Baptiste",
         "codeCategorie": "jeu1825"
+      },
+      {
+        "nom": "Herlin",
+        "prenom": "Yanis",
+        "codeCategorie": "jeu1825"
+      },
+      {
+        "nom": "Flatter",
+        "prenom": "Ricci",
+        "codeCategorie": "ancomp"
+      },
+      {
+        "nom": "Flatter",
+        "prenom": "Nina",
+        "codeCategorie": "ancomp"
       }
     ],
     "vehicules": [
       {
         "codeCategorie": "velo",
-        "quantite": 2
+        "quantite": 3
       },
       {
         "codeCategorie": "cat3",
+        "quantite": 1
+      },
+      {
+        "codeCategorie": "cat4",
         "quantite": 1
       }
     ]

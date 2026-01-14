@@ -288,24 +288,24 @@ class Program
     {
         public string type;
 
-        public Vehicule()
+        public Vehicule(string choix)
         {
-            choix = DemanderVehicule();
+            type = "trot"; // Valeur par défaut obligatoire pour protéger
 
             // Le numéro en fonction de l'ordre dans lequel chaque type à été ajouté dans choices dans la fonction DemanderVehicule.
             switch(choix)
             {
-                case 0:  type = "trot";     break;
-                case 1:  type = "velo";     break;
-                case 2:  type = "velelec";  break;
-                case 3:  type = "cartand";  break;
-                case 4:  type = "mobil";    break;
-                case 5:  type = "moto";     break;
-                case 6:  type = "cat1";     break;
-                case 7:  type = "cat2";     break;
-                case 8:  type = "cat3";     break;
-                case 9:  type = "cat4";     break;
-                case 10: type = "camp";     break;
+                case "Trotinette électrique":                 type = "trot";     break;
+                case "Vélo ou remorque à vélo":               type = "velo";     break;
+                case "Vélo électrique":                       type = "velelec";  break;
+                case "Vélo cargo ou tandem":                  type = "cartand";  break;
+                case "Deux roues <= 125cm3":                  type = "mobil";    break;
+                case "Deux roues > 125cm3":                   type = "moto";     break;
+                case "Voiture moins de 4m":                   type = "cat1";     break;
+                case "Voiture de 4m à 4m39":                  type = "cat2";     break;
+                case "Voiture de 4m40 à 4m79":                type = "cat3";     break;
+                case "Voiture plus de 4m80":                  type = "cat4";     break;
+                case "Camping car - Véhicule > 2m10 de haut": type = "camp";     break;
             }
         }
     }
@@ -323,12 +323,6 @@ class Program
         // Constructeur
         public Reservation(string nm ,int ide ,string dt ,string he ,string hV, bool vehicules_autorises)
         {
-            // Déclaration
-            string name = "", pname = "", typeVehi = "";
-            int age = 0, choix = 0, qteVehi = 0, nbPassager = 0;
-            Passager passager;
-            Vehicule vehiRes;
-
             nom = nm;
             id = ide;
             date = dt;
@@ -338,7 +332,7 @@ class Program
             vehicules = new List<Vehicule>();
 
             // ---- Début de la récolte d'information ----
-            // Passager
+            // Passagers
             RemplirPassager(passagers);
 
             // Animaux de compagnie
@@ -359,6 +353,15 @@ class Program
     // Utilisation de void car on passe une liste en argument, qui est passé automatiquement en référence, donc rien à retourner
     static void RemplirPassager(List<Passager> passagers)
     {
+        // Déclaration
+        string name;
+        string pname;
+        int age;
+        int nbPassager;
+        Passager passager;
+
+        Console.Clear();
+
         // Indication du nom des colonnes
         Console.SetCursorPosition(0, 0);
         Console.Write($"Nom{new string(' ', 27)} Prénom{new string(' ', 24)} Age");
@@ -367,7 +370,6 @@ class Program
 
         // Remplissage du tableau des passagers
         nbPassager = DemanderNombre("Nombre de passagers souhaité ?", "passager(s)", 1, 99);
-        Console.Clear();
         for (int i = 0; i < nbPassager; i++)
         {
             name = DemanderTexte($"Nom de la personne n°{i+1} ?", 50);
@@ -386,6 +388,11 @@ class Program
     // et enfin récolter les informations pour chacun d'entre eux
     static void RemplirAnimaux(List<Passager> passagers)
     {
+        // Déclaration
+        string name;
+        string pname;
+        Passager passager;
+
         bool animauxdeCompagnie = DemanderOuiNon("Emmener un ou plusieurs animaux de compagnie ?");
         Console.Clear();
 
@@ -417,15 +424,40 @@ class Program
     // et enfin récolter le type de véhicule pour chaque véhicule à travers l'exécution du constructeur de la structure Vehicule
     static void RemplirVehicules(List<Vehicule> vehicules)
     {
+        // Déclaration
+        string choix;
+        int qteVehi;
+        int nbrExemplaireVehi;
+        int ligne;
+        Vehicule vehiRes;
+
+        Console.Clear();
+
         bool reponse = DemanderOuiNon("Emmener un ou plusieurs véhicules ?");
         if (reponse)
         {
-            qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
+            // Indication du nom des colonnes
+            Console.SetCursorPosition(0, 0);
+            Console.Write($"Nom{new string(' ', 27)} Quantité");
+            Console.SetCursorPosition(0, 1);
+            Console.Write($"{new string('-', 30)} {new string('-', 9)}");
 
-            for (int j = 0; j < qteVehi; j++)
+            // Remplissage du tableau des véhicules avec le nombre de véhicules souhaités
+            qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
+            ligne = 0;
+            while (qteVehi > 0)
             {
-                vehiRes = new Vehicule();   // Va demander automatiquement le type de véhicule
-                vehicules.Add(vehiRes);
+                choix = DemanderVehicule();
+                nbrExemplaireVehi = DemanderNombre("Nombre de véhicules de cette catégorie ?", "exemplaire(s)", 1, qteVehi);
+                for (int i = 0; i < nbrExemplaireVehi; i++)
+                {
+                    vehiRes = new Vehicule(choix);   // Va déterminer le type de véhicule en fonction du choix effectué
+                    vehicules.Add(vehiRes);
+                }
+                qteVehi -= nbrExemplaireVehi;
+                Console.SetCursorPosition(0, 2+ligne);
+                Console.Write($"{choix}{new string(' ', 30-choix.Length)} {nbrExemplaireVehi}");
+                ligne++;
             }
         }
     }
@@ -727,7 +759,7 @@ class Program
         return (multiplechoices.GetSelectedIndex() == 0);
     }
 
-    static int DemanderVehicule()
+    static string DemanderVehicule()
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
@@ -779,7 +811,7 @@ class Program
             Thread.Sleep(30);
         }
         cadre.Clear();
-        return multiplechoices.GetSelectedIndex();   
+        return multiplechoices.GetSelectedChoice();   
     }
 
     static int DemanderHoraire(int jour, Dictionary<int, List<List<string>>> dico)
