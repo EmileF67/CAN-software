@@ -1,3 +1,10 @@
+// -------------------------------------------------------------------
+// Écrit avec beaucoup d'amour et de passion, et probablement quelque erreurs de jugement ainsi manque d'optimisation.
+// Mais que voulez-vous, "Errare humanum est". :)
+// - Emile
+// -------------------------------------------------------------------
+
+
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -22,7 +29,6 @@ using Extra.SendJson;
 // (Faire en sorte qu'une taille minimale soit imposée pour le terminal.)
 //
 // -------------------------------------------------------------------
-
 
 
 class Program
@@ -207,7 +213,6 @@ class Program
         }
     }
 
-    // TODO : Faire en sorte que la date de retour soit bien après la date d'aller
     static Reservation CreerRetour(Reservation aller, Dictionary<int, List<List<string>>> dictTrajetRetour)
     {
         // Attention /!\
@@ -219,8 +224,8 @@ class Program
         // donc on garde la même instance de chacune d'entre elles.
         Reservation retour = aller;
 
-        // Redemander la date, l'heure
-        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", 1, 30);
+        // Redemander la date (le jour uniquement)
+        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de retour : {jour} / Novembre / 2025");
 
@@ -867,53 +872,13 @@ class Program
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding  = Encoding.UTF8;
-
-        bool isWindows = IsWindows();
-
-        if (isWindows)
-        {
-            RunCommand("chcp 65001", isWindows);
-        }
-        else
-        {
-            // Unix / Linux / macOS
-            RunCommand("export LANG=en_US.UTF-8", isWindows);
-            RunCommand("export LC_ALL=en_US.UTF-8", isWindows);
-        }
-    }
-
-    static bool IsWindows()
-    {
-        PlatformID pid = Environment.OSVersion.Platform;
-
-        return pid == PlatformID.Win32NT
-            || pid == PlatformID.Win32Windows
-            || pid == PlatformID.Win32S
-            || pid == PlatformID.WinCE;
-    }
-
-    static void RunCommand(string command, bool isWindows)
-    {
-        ProcessStartInfo psi = new ProcessStartInfo();
-        psi.FileName = isWindows ? "cmd.exe" : "/bin/bash";
-        psi.Arguments = isWindows
-            ? "/C " + command
-            : "-c \"" + command + "\"";
-
-        psi.UseShellExecute = false;
-        psi.CreateNoWindow = true;
-
-        using (Process process = Process.Start(psi))
-        {
-            process.WaitForExit();
-        }
     }
 
     static void Debut()
     {
         // Déclaration
         int nbRes = 0;
-        int trajet;     // Liaison de la reservation (1 / 2 / 3 / 4)
+        int trajet;     // Liaison de la reservation (1 / 2 / 3 / 4 dans notre cas)
         string nom;
         bool rep = true;
         List<Reservation> listeReservations = new List<Reservation>();
@@ -1002,10 +967,10 @@ class Program
         {
             SendJson sender = new SendJson("Reservation.json");
             id = sender.Run();
+            Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
+            Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
         }
         Console.Clear();
-        Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
-        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
     }
 
 
@@ -1013,6 +978,6 @@ class Program
     {
         InitialisationConsole();
         Debut();
-        Console.WriteLine("\nNous espérons vous revoir bientôt.\n-CAN\n\n");
+        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");
     }
 }
