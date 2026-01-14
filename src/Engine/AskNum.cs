@@ -35,7 +35,7 @@ namespace Engine.AskNum
 
         // Fonctions utilisées pour vérifier le statut d'entrée et obtenir la valeur entrée
         public bool IsEntered() => entered;
-        public int GetText() => num;
+        public int GetNum() => num;
 
 
         // Permet d'afficher le numéro actuel aux coordonnées prévues

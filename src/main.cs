@@ -541,21 +541,26 @@ class Program
 
     static string DemanderTexte(string text, int size)
     {
+        // On récupère les dimensions actuelles de la console
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
+        // On calcule les bonne coordonnées du cadre
         int x1_cadre = 1;
         int y1_cadre = height - 6;
         int x2_cadre = width - 1;
         int y2_cadre = height - 2;
 
+        // On créer nos instances du cadre, et de l'input avec les coordonnées calculées
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
 
+        // On affiche le cadre ici, car il n'y aura pas besoin de le réafficher dans la boucle
         cadre.Draw();
 
+        // On affiche le titre de l'input ou du moins la valeur attendue
         Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-        Console.Write($"[ {text} ]");
+        Console.Write($"┤ {text} ├");
 
         input.Draw();
 
@@ -563,7 +568,8 @@ class Program
         while (!input.IsEntered())
         {
             // On affiche le texte actuel de l'input que si il a changé
-            if (old != input.GetText()) {
+            if (old != input.GetText())
+            {
                 // On efface le curseur quand on dessine pour éviter le désagrément de le voir se téléporter
                 Console.CursorVisible = false;
                 input.Draw();
@@ -571,7 +577,7 @@ class Program
                 Console.CursorVisible = true;
             }
             old = input.GetText();
-            // input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
+            input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
             if (Console.KeyAvailable)
             {
                 var key = Console.ReadKey(true);    // On récupère la touche appuyée si il y en a une.
@@ -581,6 +587,7 @@ class Program
             // Attendre un certain temps pour économiser les ressources de la machine
             Thread.Sleep(5);    // 5ms
         }
+        // Cette ligne permet d'effacer l'ancienne zone d'input sans effacer les informations notées en haut de l'écran.
         cadre.Clear();
         return input.GetText();
     }
@@ -605,15 +612,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 1, choices);
 
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.WriteLine("┤ Pour quel trajet voulez-vous réserver ? ├");
+
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine("[ Pour quel trajet voulez-vous réserver ? ]");
-            
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -627,7 +640,7 @@ class Program
         return multiplechoices.GetSelectedIndex();
     }
 
-    static int DemanderNombre(string text, string subtext, int min, int max)
+    static int DemanderNombre(string text, string indentifiant, int min, int max)
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
@@ -640,16 +653,25 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         AskNum asknum = new AskNum(x1_cadre+3, y1_cadre+2, min, max);
 
-        Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
-        Console.Write($" {subtext}");
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.WriteLine($"┤ {text} ├");
+
+        asknum.Draw();
+        Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
+        Console.Write($" {indentifiant}");
+
+        int old = min;
         while (!asknum.IsEntered())
         {
-            cadre.Draw();
-            asknum.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine($"[ {text} ]");
+            if (old != asknum.GetNum())
+            {
+                asknum.Draw();
+                Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
+                Console.Write($" {indentifiant}");
+            }
+            old = asknum.GetNum();
 
             if (Console.KeyAvailable)
             {
@@ -660,7 +682,7 @@ class Program
             Thread.Sleep(30);
         }
         cadre.Clear();
-        return asknum.GetText();
+        return asknum.GetNum();
     }
 
     static bool DemanderOuiNon(string text)
@@ -678,14 +700,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 2, choices);
 
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"┤ {text} ├");
+
+        multiplechoices.Draw();
+
+        bool old = true;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ {text} ]");
-
-            multiplechoices.Draw();
+            if (old != (multiplechoices.GetSelectedIndex() == 0))
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex() == 0;
 
             if (Console.KeyAvailable)
             {
@@ -726,14 +755,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 3, choices);
 
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"┤ Quel type de véhicule ├");
+
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ Quel type de véhicule ]");
-
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -773,17 +809,26 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
 
+        cadre.Draw();
+
+        // Titre
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write("┤ Pour quelle heure voulez-vous réserver ? ├");
+
+        // Colonnes du tableau
         Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
         Console.Write("Horraire  Possibilité d'emmener un véhicule");
         
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write("[ Pour quelle heure voulez-vous réserver ? ]");
-
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -806,38 +851,53 @@ class Program
     {
         Console.Clear();
 
+        string[] message = {"Pour une meilleure expérience, veuillez mettre le terminal en plein écran.", "Touche <Entrée> pour passer à la suite"};
+
+        // Compteurs pour le décompte
+        int i = 15;
+        int temp = i;
+
+        // Taille courante de la console (sera mise à jour en cas de redimensionnement)
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        string[] message = {"Pour une meilleure expérience, veuillez mettre le terminal en plein écran.", "Touche <Entrée> pour passer à la suite"};
+        // Pour comparer avec les anciennes valeurs
+        int currentWidth;
+        int currentHeight;
 
-        int x1 = width/2 - message[0].Length/2 - 2;
-        int y1 = height/2 - 3;
-        int x2 = width/2 + message[0].Length/2 + 3;
-        int y2 = height/2 + 4;
+        // Affichage initial
+        DrawFrameAndMessages(width, height, message);
 
-        Cadre cadre = new Cadre(x1, y1, x2, y2);
-        cadre.Draw();
-
-        Console.SetCursorPosition(x1 + 2, y1 + 3);
-        Console.Write(message[0]);
-        Console.SetCursorPosition(x1 + 2, y1 + 4);
-        Console.Write($"{new string(' ', message[0].Length/2 - message[1].Length/2)}{message[1]}");
-
-        // Temps d'attente avant de passer à la suite automatiquement
-        int i = 10;
-
-        // Décompte de <i> secondes
+        // Décompte de <i> secondes, en vérifiant le redimensionnement à chaque itération
         while (i > 0)
         {
-            int x = width/2 - 12;
-
-            DrawWaitingLine(x, height/2 - 2, i);
-            DrawWaitingLine(x, height/2 + 3, i);
+            // Même si on ne redimensionne pas la console il faut afficher les lignes qui indique l'attente à nouveau toutes les secondes 
+            int x = width / 2 - temp;
+            DrawWaitingLine(x, height / 2 - 2, i);
+            DrawWaitingLine(x, height / 2 + 3, i);
 
             // Attendre 1 seconde en vérifiant les touches chaque 100ms
-            for (int j = 0; j < 10; j++)
+            for (int j = 0; j < 20; j++)
             {
+                // Si la fenêtre a été redimensionnée, on vide et on redessine
+                currentWidth = Console.WindowWidth;
+                currentHeight = Console.WindowHeight;
+                if (currentWidth != width || currentHeight != height)
+                {
+                    // On attribue les nouvelles valeurs
+                    width = currentWidth;
+                    height = currentHeight;
+
+                    // On prépare la console et on affiche le message et le cadre
+                    Console.Clear();
+                    DrawFrameAndMessages(width, height, message);
+                }
+
+                // On réaffiche les lignes qui indique l'attente
+                x = width / 2 - temp;
+                DrawWaitingLine(x, height / 2 - 2, i);
+                DrawWaitingLine(x, height / 2 + 3, i);
+
                 if (Console.KeyAvailable)
                 {
                     var key = Console.ReadKey(true);
@@ -847,7 +907,7 @@ class Program
                         return;
                     }
                 }
-                Thread.Sleep(100);
+                Thread.Sleep(50);
             }
             i--;
         }
@@ -855,18 +915,37 @@ class Program
         Console.Clear();
     }
 
+    // Dessine le cadre et le texte en fonction de la taille actuelle
+    static void DrawFrameAndMessages(int width, int height, string[] message)
+    {
+        int x1 = width / 2 - message[0].Length / 2 - 2;
+        int y1 = height / 2 - 3;
+        int x2 = width / 2 + message[0].Length / 2 + 3;
+        int y2 = height / 2 + 4;
+
+        Cadre cadre = new Cadre(x1, y1, x2, y2);
+        cadre.Draw();
+
+        Console.SetCursorPosition(Math.Max(0, x1 + 2), Math.Max(0, y1 + 3));
+        Console.Write(message[0]);
+        Console.SetCursorPosition(Math.Max(0, x1 + 2), Math.Max(0, y1 + 4));
+        int pad = message[0].Length / 2 - message[1].Length / 2;
+        if (pad < 0) pad = 0;
+        Console.Write($"{new string(' ', pad)}{message[1]}");
+    }
+
     static void DrawWaitingLine(int x, int y, int i)
     {
         Console.SetCursorPosition(x, y);
         string equals = new string('=', i);
-        string margin = new string(' ', 11 - i);
+        string margin = new string(' ', 15 - i);
         Console.Write($"{margin}{equals} {i} {equals}{margin}");
     }
 
     static void InitialisationConsole()
     {
         // Windows utilise le cp850 dans son terminal (Code Page 850) or j'utilise des caractères unicodes, donc utf-8.
-        // Je force donc le rendu en utf-8
+        // Je force donc le rendu en utf-8 (à voir aussi le contenu des fichiers run.bat et run.sh)
         SetUtf8Console();
         Console.Clear();
         Console.CursorVisible = false;
@@ -984,7 +1063,7 @@ class Program
         // Mettre en place la console
         InitialisationConsole();
         Debut();
-        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");
+        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n\n");
         // On rend le curseur
         Console.CursorVisible = true;
     }
