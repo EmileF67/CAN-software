@@ -1,11 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-// ------ TODO ------
-// Ajouter les touches page up et page down pour augmenter ou de baisser d'une dizaine.
-// ------------------
-
-
 // Exemple d'utilisation :
 //
 // using Engine.AskNum;
@@ -13,8 +8,8 @@ using System.Collections.Generic;
 //
 namespace Engine.AskNum
 {
-    // Utilitée :
-    // Faire un input de nombre uniquement qu'on peut décrémenter ou incrémenter.
+    // Utilité :
+    // Crée un champ de saisie numérique que l'on peut décrémenter ou incrémenter.
     public struct AskNum
     {
         private int x;
@@ -40,7 +35,7 @@ namespace Engine.AskNum
 
         // Fonctions utilisées pour vérifier le statut d'entrée et obtenir la valeur entrée
         public bool IsEntered() => entered;
-        public int GetText() => num;
+        public int GetNum() => num;
 
 
         // Permet d'afficher le numéro actuel aux coordonnées prévues

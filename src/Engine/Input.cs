@@ -30,7 +30,7 @@ namespace Engine.Input
         }
 
 
-        // Fonction déplaçant le curseur avant qu'on doivent entrer du texte.
+        // Fonction déplaçant le curseur avant que l'utilisateur saisisse du texte.
         public void PlaceCursor()
         {
             Console.SetCursorPosition(x + cursor_pos, y);

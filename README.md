@@ -17,7 +17,7 @@ La commande d'exécution est la suivante :
 ```bash
 mono main.exe
 ```
-Mais comme précédement, **run.sh** et **run.bat** font le travail automatiquement.
+Mais comme précédemment, **run.sh** et **run.bat** font le travail automatiquement.
 Il est même très recommandé d'utiliser run.bat pour Windows car la commmande suivant est exécutée :
 ```bat
 chcp 65001

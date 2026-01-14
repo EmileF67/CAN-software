@@ -1,5 +1,5 @@
 // -------------------------------------------------------------------
-// Écrit avec beaucoup d'amour et de passion, et probablement quelque erreurs de jugement ainsi manque d'optimisation.
+// Écrit avec beaucoup d'amour et de passion, et probablement quelques erreurs de jugement ainsi qu'un manque d'optimisation.
 // Mais que voulez-vous, "Errare humanum est". :)
 // - Emile
 // -------------------------------------------------------------------
@@ -41,12 +41,12 @@ class Program
     // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
     // 
     // Le format du csv doit être le suivant :
-    //     - Une ligne = Un jour
+    //     - Une ligne = un jour
     //     - Premier élément d'une ligne = numéro du jour
-    //     - Chaque horraire regroupe 3 type d'info :
-    //           - L'horraire
-    //           - Le bateau qui s'occupe de cette horraire
-    //           - Un booléen qui représent la possibilité d'emmener un véhicule
+    //     - Chaque horaire regroupe 3 types d'informations :
+    //           - L'horaire
+    //           - Le bateau qui s'occupe de cet horaire
+    //           - Un booléen qui représente la possibilité d'emmener un véhicule
     //
     // Voici un exemple de jour : 08:05;true ; 11:00;true ; 13:45;true ; 16:15;true ; 18:45;true
     static Dictionary<int, List<List<string>>> ExtraireDonneesCSV(int trajet)
@@ -68,15 +68,15 @@ class Program
                 
                 if (!dico.ContainsKey(i))
                 {
-                    dico[i] = new List<List<string>>(); // Si dico[i] n'éxiste pas alors on créer la liste
+                    dico[i] = new List<List<string>>(); // Si dico[i] n'existe pas alors on crée la liste
                 }
 
                 
                 while(j+2 <= temp.Length) // 2 -> 1 ça fait crash
                 {
                     List<string> tempL = new List<string>(); // Liste temporaire pour y mettre les infos en dessous
-                    tempL.Add(temp[j]); // l'horraire
-                    tempL.Add(temp[j+1]); // peut-on mettre des vehicules
+                    tempL.Add(temp[j]); // l'horaire
+                    tempL.Add(temp[j+1]); // peut-on mettre des véhicules
                     dico[i].Add(tempL); // ajout de la liste au dico
                     j+=2;
                 }
@@ -101,14 +101,14 @@ class Program
         bool verif;
 
         // Demande du jour
-        jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
+        jour = DemanderNombre("Pour quelle date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de réservation : {jour} / Novembre / 2025");
 
         // Demande de l'heure
         heure = DemanderHoraire(jour, dico);
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");
+        Console.Write($"Horaire sélectionné : {dico[jour][heure][0]}");
 
         // Formatage + obtention de l'heure de la réservation
         info = FormatageHorraire(dico,jour,heure);
@@ -165,15 +165,15 @@ class Program
     static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dict)
     {
         List<Pair<string, bool>> res = new List<Pair<string, bool>>();
-        List<List<string>> horraires_jour = dict[jour];
+        List<List<string>> horaires_jour = dict[jour];
         Pair<string, bool> temp;
 
-        for (int i = 0; i < horraires_jour.Count; i++)
+        for (int i = 0; i < horaires_jour.Count; i++)
         {
             temp = new Pair<string, bool>
             (
-                horraires_jour[i][0],
-                horraires_jour[i][1]=="true"
+                horaires_jour[i][0],
+                horaires_jour[i][1]=="true"
             );
             res.Add(temp);
         }
@@ -192,7 +192,7 @@ class Program
             int i = 0;
             while (!logo.EndOfStream)
             {
-                Console.SetCursorPosition(x, 0+i);
+                Console.SetCursorPosition(x, i);
                 ligne = logo.ReadLine();
                 Console.Write($"{ligne}");
                 i++;
@@ -225,14 +225,14 @@ class Program
         Reservation retour = aller;
 
         // Redemander la date (le jour uniquement)
-        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
+        int jour = DemanderNombre("Pour quelle date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de retour : {jour} / Novembre / 2025");
 
         // Demande de l'heure pour le retour
         int heure = DemanderHoraire(jour, dictTrajetRetour);
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire de retour : {dictTrajetRetour[jour][heure][0]}");
+        Console.Write($"Horaire de retour : {dictTrajetRetour[jour][heure][0]}");
 
         // Formatage + obtention de l'heure de la réservation
         List<string> info = FormatageHorraire(dictTrajetRetour, jour, heure);
@@ -375,7 +375,7 @@ class Program
                 passager = new Passagers(name,pname,age);
                 passagers.Add(passager);
 
-                Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.SetCursorPosition(0, 2+i);            // +2 car on affiche les noms des colonnes au dessus
                 Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
             }
 
@@ -409,7 +409,7 @@ class Program
                 
                 if (reponse)
                 {
-                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 20);
+                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
 
                     for (int j = 0; j < qteVehi; j++)
                     {
@@ -430,6 +430,8 @@ class Program
                             case 10: typeVehi = "camp";     break;
                         }
 
+
+                        // Passer le nombre au lieu du type, puis calculer le type.
                         vehiRes = new Vehicules(typeVehi);
 
                         vehicules.Add(vehiRes);
@@ -531,7 +533,7 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
 
         Console.SetCursorPosition(x1_cadre+10, y1_cadre + 2);
-        Console.Write("Appuyez sur <entrer> pour faire une réservation...");
+        Console.Write("Appuyez sur <Entrée> pour faire une réservation...");
         cadre.Draw();
         Console.ReadLine();
         Console.Clear();
@@ -539,21 +541,26 @@ class Program
 
     static string DemanderTexte(string text, int size)
     {
+        // On récupère les dimensions actuelles de la console
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
+        // On calcule les bonne coordonnées du cadre
         int x1_cadre = 1;
         int y1_cadre = height - 6;
         int x2_cadre = width - 1;
         int y2_cadre = height - 2;
 
+        // On créer nos instances du cadre, et de l'input avec les coordonnées calculées
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
 
+        // On affiche le cadre ici, car il n'y aura pas besoin de le réafficher dans la boucle
         cadre.Draw();
 
+        // On affiche le titre de l'input ou du moins la valeur attendue
         Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-        Console.Write($"[ {text} ]");
+        Console.Write($"┤ {text} ├");
 
         input.Draw();
 
@@ -561,21 +568,26 @@ class Program
         while (!input.IsEntered())
         {
             // On affiche le texte actuel de l'input que si il a changé
-            if (old != input.GetText()) {
+            if (old != input.GetText())
+            {
+                // On efface le curseur quand on dessine pour éviter le désagrément de le voir se téléporter
                 Console.CursorVisible = false;
                 input.Draw();
+                // Puis on le réactive après avoir dessiné pour l'input
                 Console.CursorVisible = true;
             }
             old = input.GetText();
-            // input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
+            input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
             if (Console.KeyAvailable)
             {
                 var key = Console.ReadKey(true);    // On récupère la touche appuyée si il y en a une.
                 input.HandleKey(key);               // On la passe à input qui va agir en fonction de la touche.
             }
 
-            Thread.Sleep(5);
+            // Attendre un certain temps pour économiser les ressources de la machine
+            Thread.Sleep(5);    // 5ms
         }
+        // Cette ligne permet d'effacer l'ancienne zone d'input sans effacer les informations notées en haut de l'écran.
         cadre.Clear();
         return input.GetText();
     }
@@ -600,15 +612,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 1, choices);
 
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.WriteLine("┤ Pour quel trajet voulez-vous réserver ? ├");
+
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine("[ Pour quel trajet voulez-vous réserver ? ]");
-            
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -622,7 +640,7 @@ class Program
         return multiplechoices.GetSelectedIndex();
     }
 
-    static int DemanderNombre(string text, string subtext, int min, int max)
+    static int DemanderNombre(string text, string indentifiant, int min, int max)
     {
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
@@ -635,16 +653,25 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         AskNum asknum = new AskNum(x1_cadre+3, y1_cadre+2, min, max);
 
-        Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
-        Console.Write($" {subtext}");
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.WriteLine($"┤ {text} ├");
+
+        asknum.Draw();
+        Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
+        Console.Write($" {indentifiant}");
+
+        int old = min;
         while (!asknum.IsEntered())
         {
-            cadre.Draw();
-            asknum.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.WriteLine($"[ {text} ]");
+            if (old != asknum.GetNum())
+            {
+                asknum.Draw();
+                Console.SetCursorPosition(x1_cadre+5, y1_cadre+2);
+                Console.Write($" {indentifiant}");
+            }
+            old = asknum.GetNum();
 
             if (Console.KeyAvailable)
             {
@@ -655,7 +682,7 @@ class Program
             Thread.Sleep(30);
         }
         cadre.Clear();
-        return asknum.GetText();
+        return asknum.GetNum();
     }
 
     static bool DemanderOuiNon(string text)
@@ -673,14 +700,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 2, choices);
 
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"┤ {text} ├");
+
+        multiplechoices.Draw();
+
+        bool old = true;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ {text} ]");
-
-            multiplechoices.Draw();
+            if (old != (multiplechoices.GetSelectedIndex() == 0))
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex() == 0;
 
             if (Console.KeyAvailable)
             {
@@ -721,14 +755,21 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+2, 3, choices);
 
+        cadre.Draw();
+
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"┤ Quel type de véhicule ├");
+
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ Quel type de véhicule ]");
-
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -768,17 +809,26 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         MultipleChoices multiplechoices = new MultipleChoices(x1_cadre+3, y1_cadre+4, 1, choices);
 
+        cadre.Draw();
+
+        // Titre
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write("┤ Pour quelle heure voulez-vous réserver ? ├");
+
+        // Colonnes du tableau
         Console.SetCursorPosition(x1_cadre+3, y1_cadre+2);
         Console.Write("Horraire  Possibilité d'emmener un véhicule");
         
+        multiplechoices.Draw();
+
+        int old = 0;
         while (!multiplechoices.IsEntered())
         {
-            cadre.Draw();
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
-
-            multiplechoices.Draw();
+            if (old != multiplechoices.GetSelectedIndex())
+            {
+                multiplechoices.Draw();
+            }
+            old = multiplechoices.GetSelectedIndex();
 
             if (Console.KeyAvailable)
             {
@@ -801,38 +851,53 @@ class Program
     {
         Console.Clear();
 
+        string[] message = {"Pour une meilleure expérience, veuillez mettre le terminal en plein écran.", "Touche <Entrée> pour passer à la suite"};
+
+        // Compteurs pour le décompte
+        int i = 15;
+        int temp = i;
+
+        // Taille courante de la console (sera mise à jour en cas de redimensionnement)
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        string[] message = {"Pour une meilleur expérience, veuillez mettre le terminal en plein écran.", "Touche <entrer> pour passer à la suite"};
+        // Pour comparer avec les anciennes valeurs
+        int currentWidth;
+        int currentHeight;
 
-        int x1 = width/2 - message[0].Length/2 - 2;
-        int y1 = height/2 - 3;
-        int x2 = width/2 + message[0].Length/2 + 3;
-        int y2 = height/2 + 4;
+        // Affichage initial
+        DrawFrameAndMessages(width, height, message);
 
-        Cadre cadre = new Cadre(x1, y1, x2, y2);
-        cadre.Draw();
-
-        Console.SetCursorPosition(x1 + 2, y1 + 3);
-        Console.Write(message[0]);
-        Console.SetCursorPosition(x1 + 2, y1 + 4);
-        Console.Write($"{new string(' ', message[0].Length/2 - message[1].Length/2)}{message[1]}");
-
-        // Temps d'attente avant de passer à la suite automatiquement
-        int i = 10;
-
-        // Décompte de <i> secondes
+        // Décompte de <i> secondes, en vérifiant le redimensionnement à chaque itération
         while (i > 0)
         {
-            int x = width/2 - 12;
-
-            DrawWaitingLine(x, height/2 - 2, i);
-            DrawWaitingLine(x, height/2 + 3, i);
+            // Même si on ne redimensionne pas la console il faut afficher les lignes qui indique l'attente à nouveau toutes les secondes 
+            int x = width / 2 - temp;
+            DrawWaitingLine(x, height / 2 - 2, i);
+            DrawWaitingLine(x, height / 2 + 3, i);
 
             // Attendre 1 seconde en vérifiant les touches chaque 100ms
-            for (int j = 0; j < 10; j++)
+            for (int j = 0; j < 20; j++)
             {
+                // Si la fenêtre a été redimensionnée, on vide et on redessine
+                currentWidth = Console.WindowWidth;
+                currentHeight = Console.WindowHeight;
+                if (currentWidth != width || currentHeight != height)
+                {
+                    // On attribue les nouvelles valeurs
+                    width = currentWidth;
+                    height = currentHeight;
+
+                    // On prépare la console et on affiche le message et le cadre
+                    Console.Clear();
+                    DrawFrameAndMessages(width, height, message);
+                }
+
+                // On réaffiche les lignes qui indique l'attente
+                x = width / 2 - temp;
+                DrawWaitingLine(x, height / 2 - 2, i);
+                DrawWaitingLine(x, height / 2 + 3, i);
+
                 if (Console.KeyAvailable)
                 {
                     var key = Console.ReadKey(true);
@@ -842,7 +907,7 @@ class Program
                         return;
                     }
                 }
-                Thread.Sleep(100);
+                Thread.Sleep(50);
             }
             i--;
         }
@@ -850,18 +915,37 @@ class Program
         Console.Clear();
     }
 
+    // Dessine le cadre et le texte en fonction de la taille actuelle
+    static void DrawFrameAndMessages(int width, int height, string[] message)
+    {
+        int x1 = width / 2 - message[0].Length / 2 - 2;
+        int y1 = height / 2 - 3;
+        int x2 = width / 2 + message[0].Length / 2 + 3;
+        int y2 = height / 2 + 4;
+
+        Cadre cadre = new Cadre(x1, y1, x2, y2);
+        cadre.Draw();
+
+        Console.SetCursorPosition(Math.Max(0, x1 + 2), Math.Max(0, y1 + 3));
+        Console.Write(message[0]);
+        Console.SetCursorPosition(Math.Max(0, x1 + 2), Math.Max(0, y1 + 4));
+        int pad = message[0].Length / 2 - message[1].Length / 2;
+        if (pad < 0) pad = 0;
+        Console.Write($"{new string(' ', pad)}{message[1]}");
+    }
+
     static void DrawWaitingLine(int x, int y, int i)
     {
         Console.SetCursorPosition(x, y);
         string equals = new string('=', i);
-        string margin = new string(' ', 11 - i);
+        string margin = new string(' ', 15 - i);
         Console.Write($"{margin}{equals} {i} {equals}{margin}");
     }
 
     static void InitialisationConsole()
     {
         // Windows utilise le cp850 dans son terminal (Code Page 850) or j'utilise des caractères unicodes, donc utf-8.
-        // Je force donc le rendu en utf-8
+        // Je force donc le rendu en utf-8 (à voir aussi le contenu des fichiers run.bat et run.sh)
         SetUtf8Console();
         Console.Clear();
         Console.CursorVisible = false;
@@ -887,9 +971,9 @@ class Program
         Dictionary<int, List<List<string>>> dictQP = null;
         Dictionary<int, List<List<string>>> dictPQ = null;
 
-        Menu(); // Logo + <entrer> pour passer à la suite | TODO replacer le Console.ReadLine par autre chose
+        Menu(); // Logo + <Entrée> pour passer à la suite | TODO : remplacer le Console.ReadLine par autre chose
 
-        nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
+        nom = DemanderTexte("Sous quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);
         Console.Write($"Réservation au nom de : {nom}");
 
@@ -967,17 +1051,20 @@ class Program
         {
             SendJson sender = new SendJson("Reservation.json");
             id = sender.Run();
+            Console.Clear();
             Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
             Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
         }
-        Console.Clear();
     }
 
 
     static void Main()
     {
+        // Mettre en place la console
         InitialisationConsole();
         Debut();
-        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");
+        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n\n");
+        // On rend le curseur
+        Console.CursorVisible = true;
     }
 }
