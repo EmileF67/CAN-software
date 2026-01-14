@@ -26,7 +26,7 @@ namespace Engine.Input
             cursor_pos = 0;
 
             entered = false;
-            Console.CursorVisible = true;
+            if (length > 0) { Console.CursorVisible = true; }
         }
 
 
@@ -89,13 +89,6 @@ namespace Engine.Input
                 }
             }
 
-            // --- Enter ---
-            else if (keyInfo.Key == ConsoleKey.Enter)
-            {
-                entered = true;
-                Console.CursorVisible = false;
-            }
-
             // --- Left arrow ---
             else if (keyInfo.Key == ConsoleKey.LeftArrow)
             {
@@ -120,6 +113,13 @@ namespace Engine.Input
             else if (keyInfo.Key == ConsoleKey.End)
             {
                 cursor_pos = input_text.Length;
+            }
+
+            // --- Enter ---
+            else if (keyInfo.Key == ConsoleKey.Enter)
+            {
+                entered = true;
+                Console.CursorVisible = false;
             }
         }
     }
