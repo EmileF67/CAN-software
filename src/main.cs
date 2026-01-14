@@ -1,14 +1,22 @@
+// -------------------------------------------------------------------
+// Écrit avec beaucoup d'amour et de passion, et probablement quelque erreurs de jugement ainsi manque d'optimisation.
+// Mais que voulez-vous, "Errare humanum est". :)
+// - Emile
+// -------------------------------------------------------------------
+
+
 using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
+using System.Diagnostics;
 
 using Engine.Cadre;
 using Engine.Input;
 using Engine.MultipleChoices;
 using Engine.AskNum;
-// using Extra.SendJson;
+using Extra.SendJson;
 
 // -------------------------------------------------------------------
 // TODO
@@ -21,7 +29,6 @@ using Engine.AskNum;
 // (Faire en sorte qu'une taille minimale soit imposée pour le terminal.)
 //
 // -------------------------------------------------------------------
-
 
 
 class Program
@@ -50,9 +57,9 @@ class Program
         int i = 1, j = 0;
         Dictionary<int, List<List<string>>> dico = new Dictionary<int, List<List<string>>>();
 
-        if(File.Exists($"trajet{trajet}.csv"))
+        if(File.Exists($"Data/trajet{trajet}.csv"))
         {
-            FileStream fs = new FileStream($"trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
+            FileStream fs = new FileStream($"Data/trajet{trajet}.csv",FileMode.Open, FileAccess.Read);
             StreamReader donnees_trajet = new StreamReader(fs);
             while(!donnees_trajet.EndOfStream)
             {
@@ -206,7 +213,6 @@ class Program
         }
     }
 
-    // TODO : Faire en sorte que la date de retour soit bien après la date d'aller
     static Reservation CreerRetour(Reservation aller, Dictionary<int, List<List<string>>> dictTrajetRetour)
     {
         // Attention /!\
@@ -218,8 +224,8 @@ class Program
         // donc on garde la même instance de chacune d'entre elles.
         Reservation retour = aller;
 
-        // Redemander la date, l'heure
-        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", 1, 30);
+        // Redemander la date (le jour uniquement)
+        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de retour : {jour} / Novembre / 2025");
 
@@ -285,7 +291,7 @@ class Program
             } 
             else if (age <= 25 && age >= 18)
             {
-                code = "je1825";
+                code = "jeu1825";
             }
             else if (age <= 17 && age >= 4)
             {
@@ -465,7 +471,7 @@ class Program
             {
                 var pg = r.passagers[p];
                 if (p > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"nom\": \"{0}\", \"prenom\": \"{1}\", \"codeCategorie\": \"{2}\"}}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
+                sb.AppendFormat("\n      {{\n        \"nom\": \"{0}\",\n        \"prenom\": \"{1}\",\n        \"codeCategorie\": \"{2}\"\n      }}", EscapeJson(pg.nom), EscapeJson(pg.prenom), EscapeJson(pg.code));
             }
             sb.Append("\n    ],");
 
@@ -481,7 +487,7 @@ class Program
             foreach (var kv in counts)
             {
                 if (vi > 0) sb.Append(",");
-                sb.AppendFormat("\n      {{\"codeCategorie\": \"{0}\", \"quatite\": {1}}}", EscapeJson(kv.Key), kv.Value);
+                sb.AppendFormat("\n      {{\n        \"codeCategorie\": \"{0}\",\n        \"quantite\": {1}\n      }}", EscapeJson(kv.Key), kv.Value);
                 vi++;
             }
             sb.Append("\n    ]");
@@ -492,8 +498,6 @@ class Program
         sb.Append("\n]");
 
         File.WriteAllText("Reservation.json", sb.ToString());
-
-        Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
     }
 
     // Fonction utilitaire réservée à genererJSONres()
@@ -546,16 +550,24 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
         Input input = new Input(x1_cadre+3, y1_cadre+2, size - 4);
 
+        cadre.Draw();
 
+        Console.SetCursorPosition(x1_cadre+3, y1_cadre);
+        Console.Write($"[ {text} ]");
+
+        input.Draw();
+
+        string old = "";
         while (!input.IsEntered())
         {
-            cadre.Draw();                           // On affiche le cadre
-
-            Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write($"[ {text} ]");
-
-            input.Draw();                           // On affiche le texte actuel de l'input
-            input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
+            // On affiche le texte actuel de l'input que si il a changé
+            if (old != input.GetText()) {
+                Console.CursorVisible = false;
+                input.Draw();
+                Console.CursorVisible = true;
+            }
+            old = input.GetText();
+            // input.PlaceCursor();                    // On place le curseur à l'endroit où il est sensé se trouver
             if (Console.KeyAvailable)
             {
                 var key = Console.ReadKey(true);    // On récupère la touche appuyée si il y en a une.
@@ -848,29 +860,34 @@ class Program
 
     static void InitialisationConsole()
     {
+        // Windows utilise le cp850 dans son terminal (Code Page 850) or j'utilise des caractères unicodes, donc utf-8.
+        // Je force donc le rendu en utf-8
+        SetUtf8Console();
         Console.Clear();
         Console.CursorVisible = false;
         MessageDebut();
     }
 
+    static void SetUtf8Console()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding  = Encoding.UTF8;
+    }
+
     static void Debut()
     {
-        // Note : Les jours spéciaux sont les horraires en gris foncer sur le pdf
-
         // Déclaration
         int nbRes = 0;
-        int trajet;     // Liaison de la reservation
+        int trajet;     // Liaison de la reservation (1 / 2 / 3 / 4 dans notre cas)
         string nom;
         bool rep = true;
         List<Reservation> listeReservations = new List<Reservation>();
-        // Dictionary<int, List<string>> dictLG = null;
-        // Dictionary<int, List<string>> dictGL = null;
         Dictionary<int, List<List<string>>> dictLG = null;
         Dictionary<int, List<List<string>>> dictGL = null;
         Dictionary<int, List<List<string>>> dictQP = null;
         Dictionary<int, List<List<string>>> dictPQ = null;
 
-        Menu();
+        Menu(); // Logo + <entrer> pour passer à la suite | TODO replacer le Console.ReadLine par autre chose
 
         nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);
@@ -943,6 +960,17 @@ class Program
             nbRes++;
         }
         genererJSONres(listeReservations);
+
+        string id = "";
+        bool envoyer = DemanderOuiNon("Voulez-vous qu'on envoie directement le fichier comportant la réservation pour vous ?");
+        if (envoyer)
+        {
+            SendJson sender = new SendJson("Reservation.json");
+            id = sender.Run();
+            Console.WriteLine($"Les identifiants de vos réservations sont : {id}");
+            Console.WriteLine("Merci de votre confiance, votre commande à été prise en compte !");
+        }
+        Console.Clear();
     }
 
 
@@ -950,7 +978,6 @@ class Program
     {
         InitialisationConsole();
         Debut();
-        Console.Clear();
-        Console.WriteLine("\nMerci de votre confiance. Nous espérons vous revoir bientôt.\n");
+        Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");
     }
 }

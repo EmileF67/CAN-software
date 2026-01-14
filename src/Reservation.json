@@ -2,46 +2,46 @@
   {
     "reservation": {
       "nom": "Flatter",
-      "idLiaison": 2,
-      "date": "2025-11-10",
-      "heure": "12:30",
-      "horodatage": "2026-01-12 17:15:47"
+      "idLiaison": 3,
+      "date": "2025-11-16",
+      "heure": "17:30",
+      "horodatage": "2026-01-13 23:56:50"
     },
     "passagers": [
-      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
-      {"nom": "Flatter", "prenom": "Elise", "codeCategorie": "enf417"},
-      {"nom": "Flatter", "prenom": "Estelle", "codeCategorie": "adu26p"},
-      {"nom": "Flatter", "prenom": "Eric", "codeCategorie": "adu26p"},
-      {"nom": "Flatter", "prenom": "Ricci", "codeCategorie": "ancomp"},
-      {"nom": "Flatter", "prenom": "Nina", "codeCategorie": "ancomp"},
-      {"nom": "Flatter", "prenom": "Filou", "codeCategorie": "ancomp"}
+      {
+        "nom": "Flatter",
+        "prenom": "Emile",
+        "codeCategorie": "jeu1825"
+      }
     ],
     "vehicules": [
-      {"codeCategorie": "velo", "quatite": 2},
-      {"codeCategorie": "cat3", "quatite": 1}
+      {
+        "codeCategorie": "velo",
+        "quantite": 1
+      }
     ]
   },
 
   {
     "reservation": {
       "nom": "Flatter",
-      "idLiaison": 1,
-      "date": "2025-11-28",
-      "heure": "16:15",
-      "horodatage": "2026-01-12 17:15:47"
+      "idLiaison": 4,
+      "date": "2025-11-16",
+      "heure": "14:45",
+      "horodatage": "2026-01-13 23:56:50"
     },
     "passagers": [
-      {"nom": "Flatter", "prenom": "Emile", "codeCategorie": "je1825"},
-      {"nom": "Flatter", "prenom": "Elise", "codeCategorie": "enf417"},
-      {"nom": "Flatter", "prenom": "Estelle", "codeCategorie": "adu26p"},
-      {"nom": "Flatter", "prenom": "Eric", "codeCategorie": "adu26p"},
-      {"nom": "Flatter", "prenom": "Ricci", "codeCategorie": "ancomp"},
-      {"nom": "Flatter", "prenom": "Nina", "codeCategorie": "ancomp"},
-      {"nom": "Flatter", "prenom": "Filou", "codeCategorie": "ancomp"}
+      {
+        "nom": "Flatter",
+        "prenom": "Emile",
+        "codeCategorie": "jeu1825"
+      }
     ],
     "vehicules": [
-      {"codeCategorie": "velo", "quatite": 2},
-      {"codeCategorie": "cat3", "quatite": 1}
+      {
+        "codeCategorie": "velo",
+        "quantite": 1
+      }
     ]
   }
 ]
