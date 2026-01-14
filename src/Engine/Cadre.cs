@@ -4,11 +4,11 @@ namespace Engine.Cadre
 {
     public struct Cadre
     {
-        // Ajout de private, pour éviter qu'on puisse accéder 
-        // et modifier ces variables hors de la classe.
+        // Ajout du mot-clé 'private' pour éviter l'accès et la modification
+        // de ces variables depuis l'extérieur.
         private int x1, y1, x2, y2;
 
-        // Constructeur (publique obligatoire)
+        // Constructeur (public obligatoire)
         public Cadre(int x1_, int y1_, int x2_, int y2_)
         {
             x1 = x1_;
@@ -20,7 +20,7 @@ namespace Engine.Cadre
         // Efface tout l'intérieur du cadre
         public void Clear()
         {
-            string espaces = new string(' ', x2 - x1);      // déclarer ici comme ça on ne recréer pas à chaque fois la chaine
+            string espaces = new string(' ', x2 - x1);      // déclaré ici pour ne pas recréer la chaîne à chaque fois
             for (int i = y1; i <= y2; i++)
             {
                 Console.SetCursorPosition(x1, i);

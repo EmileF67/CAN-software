@@ -8,8 +8,8 @@ using System.Collections.Generic;
 //
 namespace Engine.AskNum
 {
-    // Utilitée :
-    // Faire un input de nombre uniquement qu'on peut décrémenter ou incrémenter.
+    // Utilité :
+    // Crée un champ de saisie numérique que l'on peut décrémenter ou incrémenter.
     public struct AskNum
     {
         private int x;

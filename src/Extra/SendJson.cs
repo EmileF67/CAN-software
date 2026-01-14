@@ -40,7 +40,7 @@ namespace Extra.SendJson
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur : " + ex);
-                Console.WriteLine("Appuyer sur <entrer> pour continuer...");
+                Console.WriteLine("Appuyez sur <Entrée> pour continuer...");
                 Console.ReadLine();
                 resultat =  null;
             }

@@ -41,12 +41,12 @@ class Program
     // Parcourt chaque ligne du csv et ajoute les informations extraites dans le dictionnaire
     // 
     // Le format du csv doit être le suivant :
-    //     - Une ligne = Un jour
+    //     - Une ligne = un jour
     //     - Premier élément d'une ligne = numéro du jour
-    //     - Chaque horraire regroupe 3 type d'info :
-    //           - L'horraire
-    //           - Le bateau qui s'occupe de cette horraire
-    //           - Un booléen qui représent la possibilité d'emmener un véhicule
+    //     - Chaque horaire regroupe 3 types d'informations :
+    //           - L'horaire
+    //           - Le bateau qui s'occupe de cet horaire
+    //           - Un booléen qui représente la possibilité d'emmener un véhicule
     //
     // Voici un exemple de jour : 08:05;true ; 11:00;true ; 13:45;true ; 16:15;true ; 18:45;true
     static Dictionary<int, List<List<string>>> ExtraireDonneesCSV(int trajet)
@@ -68,15 +68,15 @@ class Program
                 
                 if (!dico.ContainsKey(i))
                 {
-                    dico[i] = new List<List<string>>(); // Si dico[i] n'éxiste pas alors on créer la liste
+                    dico[i] = new List<List<string>>(); // Si dico[i] n'existe pas alors on crée la liste
                 }
 
                 
                 while(j+2 <= temp.Length) // 2 -> 1 ça fait crash
                 {
                     List<string> tempL = new List<string>(); // Liste temporaire pour y mettre les infos en dessous
-                    tempL.Add(temp[j]); // l'horraire
-                    tempL.Add(temp[j+1]); // peut-on mettre des vehicules
+                    tempL.Add(temp[j]); // l'horaire
+                    tempL.Add(temp[j+1]); // peut-on mettre des véhicules
                     dico[i].Add(tempL); // ajout de la liste au dico
                     j+=2;
                 }
@@ -101,14 +101,14 @@ class Program
         bool verif;
 
         // Demande du jour
-        jour = DemanderNombre("Pour quel date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
+        jour = DemanderNombre("Pour quelle date voulez-vous réserver ?", "/ Novembre / 2025", 1, 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de réservation : {jour} / Novembre / 2025");
 
         // Demande de l'heure
         heure = DemanderHoraire(jour, dico);
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire sélectionnée : {dico[jour][heure][0]}");
+        Console.Write($"Horaire sélectionné : {dico[jour][heure][0]}");
 
         // Formatage + obtention de l'heure de la réservation
         info = FormatageHorraire(dico,jour,heure);
@@ -165,15 +165,15 @@ class Program
     static List<Pair<string, bool>> ExtractHoraires(int jour, Dictionary<int, List<List<string>>> dict)
     {
         List<Pair<string, bool>> res = new List<Pair<string, bool>>();
-        List<List<string>> horraires_jour = dict[jour];
+        List<List<string>> horaires_jour = dict[jour];
         Pair<string, bool> temp;
 
-        for (int i = 0; i < horraires_jour.Count; i++)
+        for (int i = 0; i < horaires_jour.Count; i++)
         {
             temp = new Pair<string, bool>
             (
-                horraires_jour[i][0],
-                horraires_jour[i][1]=="true"
+                horaires_jour[i][0],
+                horaires_jour[i][1]=="true"
             );
             res.Add(temp);
         }
@@ -225,14 +225,14 @@ class Program
         Reservation retour = aller;
 
         // Redemander la date (le jour uniquement)
-        int jour = DemanderNombre("Pour quel date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
+        int jour = DemanderNombre("Pour quelle date voulez-vous réserver le retour ?", "/ Novembre / 2025", int.Parse(aller.date.Split('-')[2]), 30);
         Console.SetCursorPosition(0, 2);
         Console.Write($"Date de retour : {jour} / Novembre / 2025");
 
         // Demande de l'heure pour le retour
         int heure = DemanderHoraire(jour, dictTrajetRetour);
         Console.SetCursorPosition(0, 3);
-        Console.Write($"Horraire de retour : {dictTrajetRetour[jour][heure][0]}");
+        Console.Write($"Horaire de retour : {dictTrajetRetour[jour][heure][0]}");
 
         // Formatage + obtention de l'heure de la réservation
         List<string> info = FormatageHorraire(dictTrajetRetour, jour, heure);
@@ -533,7 +533,7 @@ class Program
         Cadre cadre = new Cadre(x1_cadre, y1_cadre, x2_cadre, y2_cadre);
 
         Console.SetCursorPosition(x1_cadre+10, y1_cadre + 2);
-        Console.Write("Appuyez sur <entrer> pour faire une réservation...");
+        Console.Write("Appuyez sur <Entrée> pour faire une réservation...");
         cadre.Draw();
         Console.ReadLine();
         Console.Clear();
@@ -581,7 +581,7 @@ class Program
             // Attendre un certain temps pour économiser les ressources de la machine
             Thread.Sleep(5);    // 5ms
         }
-        // cadre.Clear();
+        cadre.Clear();
         return input.GetText();
     }
 
@@ -781,7 +781,7 @@ class Program
             cadre.Draw();
 
             Console.SetCursorPosition(x1_cadre+3, y1_cadre);
-            Console.Write("[ Pour quel heure voulez-vous réserver ? ]");
+            Console.Write("[ Pour quelle heure voulez-vous réserver ? ]");
 
             multiplechoices.Draw();
 
@@ -809,7 +809,7 @@ class Program
         int width = Console.WindowWidth;
         int height = Console.WindowHeight;
 
-        string[] message = {"Pour une meilleur expérience, veuillez mettre le terminal en plein écran.", "Touche <entrer> pour passer à la suite"};
+        string[] message = {"Pour une meilleure expérience, veuillez mettre le terminal en plein écran.", "Touche <Entrée> pour passer à la suite"};
 
         int x1 = width/2 - message[0].Length/2 - 2;
         int y1 = height/2 - 3;
@@ -892,9 +892,9 @@ class Program
         Dictionary<int, List<List<string>>> dictQP = null;
         Dictionary<int, List<List<string>>> dictPQ = null;
 
-        Menu(); // Logo + <entrer> pour passer à la suite | TODO replacer le Console.ReadLine par autre chose
+        Menu(); // Logo + <Entrée> pour passer à la suite | TODO : remplacer le Console.ReadLine par autre chose
 
-        nom = DemanderTexte("Pour quel nom réservez-vous ?", 50);
+        nom = DemanderTexte("Sous quel nom réservez-vous ?", 50);
         Console.SetCursorPosition(0, 0);
         Console.Write($"Réservation au nom de : {nom}");
 

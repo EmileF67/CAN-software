@@ -8,13 +8,13 @@ using System;
 //
 namespace Engine.MultipleChoices
 {
-    // Utilitée :
-    // Pouvoir afficher de nombreux choix suivant 3 formats :
-    //     - vertical       et pouvoir les parcourirs vers le haut et le bas avec les flèches
-    //     - horizontale    et pouvoir les parcourirs vers la gauche et la droite avec les flèches
-    //     - carré          et pouvoir les parcourirs dans les deux axes (gauche et droite + haut et bas)
+    // Utilité :
+    // Permet d'afficher de nombreux choix selon 3 formats :
+    //     - vertical       et pouvoir les parcourir vers le haut et le bas avec les flèches
+    //     - horizontal     et pouvoir les parcourir vers la gauche et la droite avec les flèches
+    //     - carré          et pouvoir les parcourir dans les deux axes (gauche/droite + haut/bas)
     //
-    // On doit y saisir les coordonnées x et y auquel l'élément doit s'afficher, le format d'affichage et un tableau de string (les choix).
+    // On doit fournir les coordonnées x et y auxquelles l'élément doit s'afficher, le format d'affichage et un tableau de chaînes (les choix).
     public struct MultipleChoices
     {
         private int x, y;
@@ -39,7 +39,7 @@ namespace Engine.MultipleChoices
         public int GetSelectedIndex() => selected;
         public string GetSelectedChoice() => (choices != null && choices.Length > 0) ? choices[selected] : null;
 
-        // Fonction Draw qui va afficher les différents choix avec le choix séléctionné surligné
+        // Fonction Draw qui va afficher les différents choix avec le choix sélectionné surligné
         // L'affichage se fera également en fonction du type (1/2/3)
         public void Draw()
         {
@@ -119,7 +119,7 @@ namespace Engine.MultipleChoices
                     for (int col = 1; col < cols; col++)
                         colX[col] = colX[col - 1] + colWidths[col - 1] + 1;
 
-                    // Afficher la grille : on remplis les colonnes du haut vers le bas, 
+                    // Afficher la grille : on remplit les colonnes du haut vers le bas, 
                     // puis de la gauche vers la droite
                     for (int r = 0; r < rows; r++)
                     {
