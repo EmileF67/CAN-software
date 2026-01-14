@@ -1,5 +1,5 @@
 // -------------------------------------------------------------------
-// Écrit avec beaucoup d'amour et de passion, et probablement quelque erreurs de jugement ainsi manque d'optimisation.
+// Écrit avec beaucoup d'amour et de passion, et probablement quelques erreurs de jugement ainsi qu'un manque d'optimisation.
 // Mais que voulez-vous, "Errare humanum est". :)
 // - Emile
 // -------------------------------------------------------------------
@@ -192,7 +192,7 @@ class Program
             int i = 0;
             while (!logo.EndOfStream)
             {
-                Console.SetCursorPosition(x, 0+i);
+                Console.SetCursorPosition(x, i);
                 ligne = logo.ReadLine();
                 Console.Write($"{ligne}");
                 i++;
@@ -375,7 +375,7 @@ class Program
                 passager = new Passagers(name,pname,age);
                 passagers.Add(passager);
 
-                Console.SetCursorPosition(0, 2+i);            // +1 car on affiche les noms des colonnes au dessus
+                Console.SetCursorPosition(0, 2+i);            // +2 car on affiche les noms des colonnes au dessus
                 Console.Write($"{FormaterColonne(name, 30)} {FormaterColonne(pname, 30)} {age}");
             }
 
@@ -409,7 +409,7 @@ class Program
                 
                 if (reponse)
                 {
-                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 20);
+                    qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
 
                     for (int j = 0; j < qteVehi; j++)
                     {
@@ -430,6 +430,8 @@ class Program
                             case 10: typeVehi = "camp";     break;
                         }
 
+
+                        // Passer le nombre au lieu du type, puis calculer le type.
                         vehiRes = new Vehicules(typeVehi);
 
                         vehicules.Add(vehiRes);
@@ -562,8 +564,10 @@ class Program
         {
             // On affiche le texte actuel de l'input que si il a changé
             if (old != input.GetText()) {
+                // On efface le curseur quand on dessine pour éviter le désagrément de le voir se téléporter
                 Console.CursorVisible = false;
                 input.Draw();
+                // Puis on le réactive après avoir dessiné pour l'input
                 Console.CursorVisible = true;
             }
             old = input.GetText();
@@ -574,9 +578,10 @@ class Program
                 input.HandleKey(key);               // On la passe à input qui va agir en fonction de la touche.
             }
 
-            Thread.Sleep(5);
+            // Attendre un certain temps pour économiser les ressources de la machine
+            Thread.Sleep(5);    // 5ms
         }
-        cadre.Clear();
+        // cadre.Clear();
         return input.GetText();
     }
 
@@ -976,6 +981,7 @@ class Program
 
     static void Main()
     {
+        // Mettre en place la console
         InitialisationConsole();
         Debut();
         Console.WriteLine("\nNous espérons vous revoir bientôt.\n- La CAN\n\n");

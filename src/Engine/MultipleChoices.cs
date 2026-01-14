@@ -4,7 +4,7 @@ using System;
 // Exemple d'utilisation :
 //
 // using Engine.MultipleChoices;
-// MultipleChoices multiplechoices = new MultipleChoices(5, 7, "square-low", {"choix1", "choix2", "choix3", ...}) ;
+// MultipleChoices multiplechoices = new MultipleChoices(5, 7, 3, {"choix1", "choix2", "choix3", ...}) ;
 //
 namespace Engine.MultipleChoices
 {

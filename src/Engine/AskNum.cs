@@ -1,11 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-// ------ TODO ------
-// Ajouter les touches page up et page down pour augmenter ou de baisser d'une dizaine.
-// ------------------
-
-
 // Exemple d'utilisation :
 //
 // using Engine.AskNum;
