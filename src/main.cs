@@ -438,9 +438,9 @@ class Program
         {
             // Indication du nom des colonnes
             Console.SetCursorPosition(0, 0);
-            Console.Write($"Nom{new string(' ', 27)} Quantité");
+            Console.Write($"Nom{new string(' ', 37)} Quantité");
             Console.SetCursorPosition(0, 1);
-            Console.Write($"{new string('-', 30)} {new string('-', 9)}");
+            Console.Write($"{new string('-', 40)} {new string('-', 9)}");
 
             // Remplissage du tableau des véhicules avec le nombre de véhicules souhaités
             qteVehi = DemanderNombre("Nombres de véhicules ?", "véhicule(s)", 1, 18);
@@ -456,7 +456,7 @@ class Program
                 }
                 qteVehi -= nbrExemplaireVehi;
                 Console.SetCursorPosition(0, 2+ligne);
-                Console.Write($"{choix}{new string(' ', 30-choix.Length)} {nbrExemplaireVehi}");
+                Console.Write($"{choix}{new string(' ', 40-choix.Length)} {nbrExemplaireVehi}");
                 ligne++;
             }
         }

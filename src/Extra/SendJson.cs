@@ -19,7 +19,7 @@ namespace Extra.SendJson
         public SendJson(string filePath_)
         {
             filePath = filePath_;
-            url = "https://can.iutrs.unistra.fr/";
+            url = "https://can.emerald-prism.fr/api/upload";
         }
 
         // --- METHODE PRINCIPALE ---
